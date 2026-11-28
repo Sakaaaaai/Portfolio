@@ -1,36 +1,19 @@
-# ポートフォリオウェブサイト
+# 酒井真彦 ポートフォリオ (Masahiko Sakai — Portfolio)
 
-## 概要
+公開中のポートフォリオサイト（[https://portfolio-9a436.web.app/](https://portfolio-9a436.web.app/)）のソースマップ（source maps）から、2026-11-28 にソースコードを復元したリポジトリです。
 
-このポートフォリオサイトは、「Life is what you make it」というテーマのもと、
-自分のこれまでの経験や制作物を理解してもらうために作成しました。
-自分の好きな色である緑をテーマカラーに採用しています。
+## 技術スタック
 
-## 特徴
+- React 18 (Create React App / `react-scripts` 5)
+- Tailwind CSS 3 + カスタム CSS
+- Three.js (`HeroSculpture` / `heroScene`)
+- Lucide React (`lucide-react`)
+- Firebase Hosting (`portfolio-9a436`)
 
-- 様々な画面サイズに対応したレスポンシブデザイン
-- Framer Motionを使用したインタラクティブなアニメーション
-- 教育、フロントエンド開発、研究の経験を示すキャリアタイムライン
-- インタラクティブなスキルカードを含むスキルセクション
-- 詳細なプロジェクト情報を含む制作物ショーケース
-- Typeformによるコンタクトフォームの統合
+## 開発・ビルドコマンド
 
-## 使用技術
-
-- React.js
-- Next.js
-- TypeScript
-- Tailwind CSS
-- FirebaseYY
-
-## プロジェクト構造
-
-- `Hero.js`: ランディングページコンポーネント
-- `Header.js`: ナビゲーションコンポーネント
-- `CareerTimeline.tsx`: キャリアの進展を表示
-- `Skills.js`: プログラミングスキルを紹介
-- `Production.js`: 完成したプロジェクトをハイライト
-- `Contact.js`: ユーザーの問い合わせ用Typeformを統合
-
-##サイトリンク
-https://portfolio-9a436.web.app/
+```bash
+npm install
+npm start
+npm run build
+```
