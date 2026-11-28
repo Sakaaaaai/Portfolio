@@ -179,12 +179,12 @@ export const journey = [
   },
   {
     id: 'pksha', date: '2026.10.05 — 10.09', title: 'PKSHA',
-    role: '選考インターン / 配属：ITEC', status: '参加予定', upcoming: true,
-    detail: 'ITECに配属予定。', highlights: [], tags: [],
+    role: '選考インターン / 配属：ITEC', status: '参加済み',
+    detail: 'ITECに配属。', highlights: [], tags: [],
   },
   {
     id: 'recruit', date: '2026.10.13 — 11.13', title: 'リクルート',
-    role: 'RECRUIT INTERNSHIP for Engineers 2026', status: '参加予定', upcoming: true,
-    detail: 'エンジニア向けインターンシップに参加予定。', highlights: [], tags: [],
+    role: 'RECRUIT INTERNSHIP for Engineers 2026', status: '参加済み',
+    detail: 'エンジニア向けインターンシップに参加。', highlights: [], tags: [],
   },
 ];
