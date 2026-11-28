@@ -16,15 +16,15 @@ function ProjectVisual({
 }) {
   if (kind === 'glossary') return <div className="project-visual glossary-real-visual">
     <div className="visual-caption"><span>LEARNING, MADE VISIBLE.</span><BookOpen size={20} aria-hidden="true" /></div>
-    <img className="glossary-screen-main" src={images[0].src} alt={images[0].alt} width={images[0].width} height={images[0].height} loading="lazy" />
-    <img className="glossary-screen-demo" src={images[1].src} alt={images[1].alt} width={images[1].width} height={images[1].height} loading="lazy" />
+    <img className="glossary-screen-main" src={images[0].src} srcSet={images[0].srcSet} sizes="(max-width: 760px) 84vw, 540px" alt={images[0].alt} width={images[0].width} height={images[0].height} loading="lazy" decoding="async" />
+    <img className="glossary-screen-demo" src={images[1].src} srcSet={images[1].srcSet} sizes="(max-width: 760px) 58vw, 370px" alt={images[1].alt} width={images[1].width} height={images[1].height} loading="lazy" decoding="async" />
     <span className="visual-footnote">実際のアプリ画面</span>
   </div>;
   if (!images?.length) return null;
   const image = images[0];
   return <div className={'project-visual project-real-visual project-real-' + kind}>
     <div className="visual-caption"><span>{kind === 'lab' ? 'RESEARCH MEETS POSSIBILITY.' : kind === 'artrium' ? 'CHOSEN FOR WHO YOU ARE.' : 'WORDS, WITH INTELLIGENCE.'}</span><ArrowUpRight size={20} aria-hidden="true" /></div>
-    <img className="project-real-screen" src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" />
+    <img className="project-real-screen" src={image.src} srcSet={image.srcSet} sizes="(max-width: 760px) 88vw, 580px" alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
     <span className="visual-footnote">{kind === 'lab' ? '実際のWebサイト画面 / 開発中' : kind === 'artrium' ? 'Studioで制作したLP' : '実際のアプリ画面'}</span>
   </div>;
 }

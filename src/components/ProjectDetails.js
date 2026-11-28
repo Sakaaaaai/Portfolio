@@ -11,7 +11,7 @@ export function ProjectAwards({ awards, compact = false }) {
 export function ProductScreenshot({ image }) {
   return <figure className="product-screenshot">
     <a href={image.src} target="_blank" rel="noreferrer" aria-label={image.alt + ' 別タブで拡大'}>
-      <img src={image.src} alt={image.alt} width={image.width} height={image.height} loading="lazy" />
+      <img src={image.src} srcSet={image.srcSet} sizes="(max-width: 760px) 92vw, 890px" alt={image.alt} width={image.width} height={image.height} loading="lazy" decoding="async" />
       <span className="screenshot-expand">拡大する <ArrowUpRight size={14} aria-hidden="true" /></span>
     </a>
     <figcaption>{image.caption}</figcaption>

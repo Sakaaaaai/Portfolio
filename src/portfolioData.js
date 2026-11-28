@@ -12,8 +12,8 @@ export const projects = [{
   url: 'https://visualwordbook-20b08.web.app/',
   className: 'glossary',
   images: [
-    { src: '/images/quick-info-glossary-home.png', width: 1920, height: 1075, alt: 'Quick Info Glossaryのホーム画面。5つの学習カテゴリーと、用語一覧・お気に入り機能。', caption: 'HOME / カテゴリーから探し、気になる用語をお気に入りに。' },
-    { src: '/images/quick-info-glossary-demo.png', width: 1918, height: 1034, alt: 'バブルソートのデモ画面。数値を棒で表し、開始・再開、次のステップ、速度調整で動きを確認できる。', caption: 'DEMO / バブルソートの動きを、ステップごとに目で追う。' },
+    { src: '/images/quick-info-glossary-home.webp', srcSet: '/images/quick-info-glossary-home-960.webp 960w, /images/quick-info-glossary-home.webp 1920w', width: 1920, height: 1075, alt: 'Quick Info Glossaryのホーム画面。5つの学習カテゴリーと、用語一覧・お気に入り機能。', caption: 'HOME / カテゴリーから探し、気になる用語をお気に入りに。' },
+    { src: '/images/quick-info-glossary-demo.webp', srcSet: '/images/quick-info-glossary-demo-960.webp 960w, /images/quick-info-glossary-demo.webp 1918w', width: 1918, height: 1034, alt: 'バブルソートのデモ画面。数値を棒で表し、開始・再開、次のステップ、速度調整で動きを確認できる。', caption: 'DEMO / バブルソートの動きを、ステップごとに目で追う。' },
   ],
   awards: {
     event: '技育博2024', names: ['CyberAgent賞', 'CARTA HOLDINGS賞'],
@@ -69,7 +69,7 @@ export const projects = [{
   tags: ['Next.js', 'Tailwind CSS'],
   url: 'https://www-adl.u-aizu.ac.jp/2026/',
   className: 'lab',
-  images: [{ src: '/images/lab-homepage.png', width: 1591, height: 848, alt: '会津大学 齋藤・仙波研究室のホームページ。研究内容や学生向け情報への入口。', caption: 'HOME / 研究室と学生をつなぐホームページ（開発中）。' }]
+  images: [{ src: '/images/lab-homepage.webp', srcSet: '/images/lab-homepage-960.webp 960w, /images/lab-homepage.webp 1591w', width: 1591, height: 848, alt: '会津大学 齋藤・仙波研究室のホームページ。研究内容や学生向け情報への入口。', caption: 'HOME / 研究室と学生をつなぐホームページ（開発中）。' }]
 }, {
   id: 'artrium',
   className: 'artrium',
@@ -86,7 +86,7 @@ export const projects = [{
   ],
   tags: ['Studio', 'LP Design'],
   url: null,
-  images: [{ src: '/images/artrium-lp.png', width: 1920, height: 1080, alt: 'Artriumで制作したハンドメイド作家のLP。花のアクセサリー、ビーズ、蝶をモチーフにした3つの制作例。', caption: 'WORKS / ハンドメイド作家のこだわりを伝えるLP制作例。' }],
+  images: [{ src: '/images/artrium-lp.webp', srcSet: '/images/artrium-lp-960.webp 960w, /images/artrium-lp.webp 1920w', width: 1920, height: 1080, alt: 'Artriumで制作したハンドメイド作家のLP。花のアクセサリー、ビーズ、蝶をモチーフにした3つの制作例。', caption: 'WORKS / ハンドメイド作家のこだわりを伝えるLP制作例。' }],
 }, {
   id: 'mail',
   number: '04',
@@ -99,7 +99,7 @@ export const projects = [{
   tags: ['Next.js', 'Gemini API', 'Firebase'],
   url: 'https://quickprofmail.web.app/',
   className: 'mail',
-  images: [{ src: '/images/quickprofmail.png', width: 1320, height: 786, alt: 'QuickProfMailのエディター画面。テンプレートの作成とメールのプレビュー。', caption: 'EDITOR / テンプレートを作り、メールをプレビュー。' }]
+  images: [{ src: '/images/quickprofmail.webp', srcSet: '/images/quickprofmail-800.webp 800w, /images/quickprofmail.webp 1320w', width: 1320, height: 786, alt: 'QuickProfMailのエディター画面。テンプレートの作成とメールのプレビュー。', caption: 'EDITOR / テンプレートを作り、メールをプレビュー。' }]
 }, {
   id: 'school',
   number: '05',

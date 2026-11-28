@@ -1,5 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, ArrowDown, GraduationCap, BookOpen, Mail } from 'lucide-react';
 import { profile, journey, research, udemyActivity } from '../profileData';
+
+const toWebp = src => src.replace(/\.(png|jpe?g)$/i, '.webp');
 
 export function ProfileSection() {
   return (
@@ -66,9 +69,23 @@ export function ResearchMetrics() {
   return <div className="research-metrics">{research.metrics.map(metric => <div className="research-metric" key={metric.label}><strong>{metric.value}</strong><span>{metric.label}</span><small>{metric.comparison}</small></div>)}</div>;
 }
 
-function ResearchVideo() {
-  return <figure className="research-video">
-    <video key={research.video.src} controls playsInline preload="metadata" poster={research.video.poster} width="1280" height="720" aria-label="電気柵見回りロボットの動作動画">
+function ResearchVideo({ eager = false }) {
+  const figureRef = useRef(null);
+  const [posterReady, setPosterReady] = useState(eager);
+  useEffect(() => {
+    const el = figureRef.current;
+    if (!el || posterReady) return;
+    const observer = new IntersectionObserver(entries => {
+      if (entries[0]?.isIntersecting) {
+        setPosterReady(true);
+        observer.disconnect();
+      }
+    }, { rootMargin: '800px' });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [posterReady]);
+  return <figure ref={figureRef} className="research-video">
+    <video key={research.video.src} controls playsInline preload="none" poster={posterReady ? toWebp(research.video.poster) : undefined} width="1280" height="720" aria-label="電気柵見回りロボットの動作動画">
       <source src={research.video.webm} type='video/webm; codecs="vp8, vorbis"' />
       <source src={research.video.src} type='video/mp4; codecs="avc1.42c01f, mp4a.40.2"' />
       お使いのブラウザーでは動画を再生できません。<a href={research.video.src}>動作動画を開く</a>
@@ -103,11 +120,11 @@ export function ResearchDetails() {
     <p className="eyebrow">AI / ROBOTICS — FIELD RESEARCH</p><h2 id="dialog-title">{research.title}</h2><p className="research-scope">{research.label}</p><p className="dialog-intro">{research.overview}</p>
     <div className="research-detail-block"><h3>研究で取り組んだこと</h3><p>{research.contribution}</p></div>
     <ol className="research-methods">{research.methods.map((method, index) => <li key={method.title}><span>0{index + 1}</span><div><h3>{method.title}</h3><p>{method.text}</p></div></li>)}</ol>
-    <figure className="research-method-figure"><img src={research.methodImage} alt="電気柵の支柱間距離、撮影幅、重複率から撮影地点を決める提案手法の図" width="1709" height="804" loading="lazy" /><figcaption>卒業論文 図4：電気柵・経由点・撮影地点の関係</figcaption></figure>
+    <figure className="research-method-figure"><img src={toWebp(research.methodImage)} alt="電気柵の支柱間距離、撮影幅、重複率から撮影地点を決める提案手法の図" width="1709" height="804" loading="lazy" decoding="async" /><figcaption>卒業論文 図4：電気柵・経由点・撮影地点の関係</figcaption></figure>
     <ResearchMetrics /><p className="research-conditions">{research.conditions}</p><p className="research-results-note">{research.tradeoff}</p>
     <div className="research-detail-block"><h3>現地での検証</h3><p>{research.challenge}</p></div>
-    <figure className="research-field"><img src={research.fieldImage} alt="実地実験で用いた電気柵の巡回経路。航空写真上に経由点、始点、終点、基準局を表示。" width="1920" height="1080" loading="lazy" /><figcaption>卒業論文 図6：福島県会津美里町での実験経路</figcaption></figure>
-    <div className="research-detail-block research-video-detail"><h3>実際のロボットの動き</h3><p>{research.video.description}</p><ResearchVideo /></div>
+    <figure className="research-field"><img src={toWebp(research.fieldImage)} alt="実地実験で用いた電気柵の巡回経路。航空写真上に経由点、始点、終点、基準局を表示。" width="1920" height="1080" loading="lazy" decoding="async" /><figcaption>卒業論文 図6：福島県会津美里町での実験経路</figcaption></figure>
+    <div className="research-detail-block research-video-detail"><h3>実際のロボットの動き</h3><p>{research.video.description}</p><ResearchVideo eager /></div>
     <div className="research-detail-block"><h3>使用技術・実験環境</h3><div className="project-tags">{research.technologies.map(technology => <span key={technology}>{technology}</span>)}</div><p className="research-model-note">{research.modelNote}</p></div>
     <ResearchPublications />
     <p className="research-source-note">出典：卒業論文の図4・図6、表2・表5・表7、および情報処理学会発表原稿の表1・表2。</p>
