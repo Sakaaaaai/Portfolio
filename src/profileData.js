@@ -134,7 +134,7 @@ export const robot = {
   },
 };
 
-// The master's research is unpublished: no results, distances, counts, dates or places of its experiments here.
+// The master's research stays at the outline: no results, distances, counts, dates or places here.
 export const masters = {
   era: { name: '修士の研究', date: '2026.04 —' },
   title: '見つけるだけでなく、手入れまでするロボットへ',
@@ -171,7 +171,7 @@ export const journey = [
   {
     id: 'rakuten-bank', date: '2026.09.01 — 09.30', title: '楽天銀行',
     role: 'インターンシップ / AI Promotion Department', status: '参加済み',
-    // The company has approved this wording: ask before changing it.
+    // Fixed wording: ask before changing it.
     detail: 'ローカルLLMを活用したツールの開発・検証と、ローカルLLM・Difyの性能調査・評価',
     highlights: [
       'タスク自動化および業務効率化を目的とした、ローカルLLM活用ツールの設計・プロトタイプ開発',
