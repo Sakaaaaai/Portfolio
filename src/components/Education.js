@@ -15,15 +15,13 @@ export default function Education() {
 
       <div className="lead-row">
         <h3 className="rise">ICTで、板書を待つ時間を<br />自分で考える時間へ</h3>
-        <div className="rise">
-          <p>教育実習では、ICTを積極的に活用しました。生徒の声を聞きながら、板書にかける時間を最小限に。平方根を視覚的に理解できる教材をつくり、要点をまとめたプリントも用意して、自分で考える時間を増やすことを目指しました</p>
-          <figure className="lesson">
-            <figcaption>授業時間の使い方のイメージ（模式図。実際に測った値ではありません）</figcaption>
-            {lessons.map(([name, parts]) => (
-              <div key={name}><p>{name}</p><div className="lesson-bar">{parts.map(([label, share], i) => <span key={i} style={{ flexGrow: share, flexBasis: 0 }}>{label}</span>)}</div></div>
-            ))}
-          </figure>
-        </div>
+        <p className="rise">教育実習では、ICTを積極的に活用しました。生徒の声を聞きながら、板書にかける時間を最小限に。平方根を視覚的に理解できる教材をつくり、要点をまとめたプリントも用意して、自分で考える時間を増やすことを目指しました</p>
+        <figure className="lesson rise">
+          <figcaption>授業時間の使い方のイメージ（模式図。実際に測った値ではありません）</figcaption>
+          {lessons.map(([name, parts]) => (
+            <div key={name}><p>{name}</p><div className="lesson-bar">{parts.map(([label, share], i) => <span key={i} style={{ flexGrow: share, flexBasis: 0 }}>{label}</span>)}</div></div>
+          ))}
+        </figure>
       </div>
 
       <svg className="joining rise" viewBox="0 0 1340 150" preserveAspectRatio="none" aria-hidden="true">
