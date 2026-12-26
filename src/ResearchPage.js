@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import './site.css';
-import DetailDialog from './components/DetailDialog';
+import ContactDialog from './components/ContactDialog';
 import Header from './components/Header';
 import Heading from './components/Heading';
 import { Film } from './components/ResearchVideo';
@@ -14,13 +14,13 @@ function Title({ children, era }) {
 }
 
 export default function ResearchPage() {
-  const [detail, setDetail] = useState(null);
+  const [contact, setContact] = useState(false);
   const [motion, setMotion] = useState('moving');
   useRise();
 
   return <>
     <a className="skip-link" href="#main">本文へスキップ</a>
-    <Header home="/" motion={motion} onMotion={setMotion} onContact={() => setDetail({ id: 'contact' })} />
+    <Header home="/" motion={motion} onMotion={setMotion} onContact={() => setContact(true)} />
     <main id="main" tabIndex={-1}>
       <section id="research" className="panel panel-light research research-page" aria-labelledby="research-title">
         <Heading as="h1" id="research-title" english="Field" italic="research" name="研究">害獣用電気柵の見回りロボットの開発</Heading>
@@ -90,7 +90,7 @@ export default function ResearchPage() {
         <a className="go go-large" href="/#research">トップページへ戻る<Thread /></a>
       </section>
     </main>
-    <Strands paused={Boolean(detail)} focus={-1} motion={motion} onFail={() => setMotion('none')} />
-    <DetailDialog content={detail} onClose={() => setDetail(null)} />
+    <Strands paused={contact} focus={-1} motion={motion} onFail={() => setMotion('none')} />
+    <ContactDialog open={contact} onClose={() => setContact(false)} />
   </>;
 }

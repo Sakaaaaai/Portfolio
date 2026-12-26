@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import './site.css';
 import About, { Contact } from './components/About';
-import DetailDialog from './components/DetailDialog';
+import ContactDialog from './components/ContactDialog';
 import Education from './components/Education';
 import Experience from './components/Experience';
 import Header from './components/Header';
@@ -12,9 +12,8 @@ import Strands from './components/Strands';
 import Work from './components/Work';
 import useRise from './useRise';
 
-// detail: a project from portfolioData, or { id: 'contact' }.
 export default function Portfolio() {
-  const [detail, setDetail] = useState(null);
+  const [contact, setContact] = useState(false);
   const [focus, setFocus] = useState(-1);
   const [motion, setMotion] = useState('moving'); // moving, still, or none (no WebGL)
 
@@ -33,18 +32,18 @@ export default function Portfolio() {
 
   return <>
     <a className="skip-link" href="#main">本文へスキップ</a>
-    <Header motion={motion} onMotion={setMotion} onContact={() => setDetail({ id: 'contact' })} />
+    <Header motion={motion} onMotion={setMotion} onContact={() => setContact(true)} />
     <main id="main" tabIndex={-1}>
       <Opening onFocus={setFocus} />
-      <Work onOpen={setDetail} />
+      <Work />
       <Research />
       <Education />
       <Experience />
       <Skills />
       <About />
-      <Contact onOpen={() => setDetail({ id: 'contact' })} />
+      <Contact onOpen={() => setContact(true)} />
     </main>
-    <Strands paused={Boolean(detail)} focus={focus} motion={motion} onFail={() => setMotion('none')} />
-    <DetailDialog content={detail} onClose={() => setDetail(null)} />
+    <Strands paused={contact} focus={focus} motion={motion} onFail={() => setMotion('none')} />
+    <ContactDialog open={contact} onClose={() => setContact(false)} />
   </>;
 }

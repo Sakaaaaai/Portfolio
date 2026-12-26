@@ -232,7 +232,7 @@ export const skills = [
       ['Tailwind CSS', '研究室サイト、QuickProfMail、個人ブログ'],
       ['HTML / CSS', 'Eyes,JAPANで制作した温泉のサイト'],
     ],
-    tried: ['MUI', 'Three.js'],
+    tried: ['MUI', 'Three.js', 'Hono'],
   },
   {
     title: 'バックエンド・インフラ',
@@ -243,7 +243,7 @@ export const skills = [
       ['SQL（D1）', '個人ブログの閲覧数の保存'],
       ['Git / GitHub Actions', '研究のコード管理、個人ブログの自動チェック'],
     ],
-    tried: ['Go'],
+    tried: ['Go', 'Rust'],
   },
   {
     title: 'AI・機械学習',
