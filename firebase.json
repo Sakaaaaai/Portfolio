@@ -1,81 +1,10 @@
 {
   "hosting": {
     "public": "build",
-    "ignore": [
-      "firebase.json",
-      "**/.*",
-      "**/node_modules/**"
-    ],
-    "headers": [
-      {
-        "source": "/static/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=31536000, immutable"
-          }
-        ]
-      },
-      {
-        "source": "/images/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=2592000, stale-while-revalidate=86400"
-          }
-        ]
-      },
-      {
-        "source": "/media/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=2592000, stale-while-revalidate=86400"
-          }
-        ]
-      },
-      {
-        "source": "/papers/**",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=2592000, stale-while-revalidate=86400"
-          }
-        ]
-      },
-      {
-        "source": "/favicon.svg",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=604800"
-          }
-        ]
-      },
-      {
-        "source": "/index.html",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=0, must-revalidate"
-          }
-        ]
-      },
-      {
-        "source": "/",
-        "headers": [
-          {
-            "key": "Cache-Control",
-            "value": "public, max-age=0, must-revalidate"
-          }
-        ]
-      }
-    ],
-    "rewrites": [
-      {
-        "source": "**",
-        "destination": "/index.html"
-      }
+    "ignore": ["**"],
+    "redirects": [
+      { "source": "/", "destination": "https://portfolio.sakaaaaai.dev/", "type": 301 },
+      { "source": "/:path*", "destination": "https://portfolio.sakaaaaai.dev/:path", "type": 301 }
     ]
   }
 }

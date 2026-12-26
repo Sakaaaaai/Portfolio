@@ -1,11 +1,9 @@
-import { Code2, GraduationCap, Scan } from 'lucide-react';
-
 export const profile = {
   name: '酒井 真彦',
   englishName: 'MASAHIKO SAKAI',
   portrait: {
     src: '/images/masahiko-sakai.jpg',
-    srcSet: '/images/masahiko-sakai-480.webp 480w, /images/masahiko-sakai-960.webp 960w',
+    srcSet: '/images/masahiko-sakai-w400.webp 400w, /images/masahiko-sakai-w800.webp 800w',
     width: 960,
     height: 1203,
     alt: '酒井真彦の顔写真',
@@ -16,8 +14,7 @@ export const profile = {
   degree: '博士前期課程',
   graduation: '2028年3月 修了予定',
   headline: '現場の声から、使えるものをつくる',
-  value: 'リアリティを追求すること。自分の足で現場に赴き、一次情報を集め、実際に使えるものをつくることを大切にしています。',
-  ambition: 'まずはエンジニアとして経験を積み、将来はPMへ。クライアントの近くで話を聞き、チームとともにプロジェクトを推進していきたいと考えています。',
+  value: 'リアリティを追求すること。自分の足で現場に赴き、一次情報を集め、実際に使えるものをつくることを大切にしています',
   interests: ['ソフトウェア開発', 'AI', 'フィジカルAI'],
   licenses: ['高等学校教員免許（数学）', '高等学校教員免許（情報）', '中学校教員免許（数学）'],
   email: 'sakaimasahiko23@gmail.com',
@@ -28,53 +25,35 @@ export const profile = {
 export const udemyActivity = {
   title: ['伝えることが、', '次の学びになる'],
   paragraphs: [
-    '教職で学んだ知識を生かし、わかりやすく伝えることを大切に、Udemyで講座を制作しています。',
-    '人に伝えるために知識を整理することが、自分自身の理解を深める学習にもつながっています。今では、学びを講座としてアウトプットすることが、継続的な学習のよい習慣になっています。',
+    '教職で学んだ知識を生かし、わかりやすく伝えることを大切に、Udemyで講座を制作しています',
+    '人に伝えるために知識を整理することが、自分自身の理解を深める学習にもつながっています。今では、学びを講座としてアウトプットすることが、継続的な学習のよい習慣になっています',
   ],
   metrics: [
-    { value: '46', unit: '講座', label: 'これまでに制作した講座' },
+    { value: '46', unit: '講座', label: 'これまでに制作した講座（Web開発中心）' },
     { value: '291', unit: '人', label: '総学習者' },
   ],
   asOf: '2026-09-13',
   asOfLabel: '2026年9月13日時点',
 };
 
-export const disciplines = [
-  {
-    number: '01', title: 'Engineering', subtitle: '課題を聞き、実装につなぐ',
-    description: '大学1年から実務での開発を経験。Webサイトのフロントエンドから社内システム、AIを使った業務改善まで、課題に向き合いながら技術を広げています。',
-    icon: Code2, tags: ['Web development', 'Team development', 'Dify'],
-  },
-  {
-    number: '02', title: 'Education', subtitle: '「わからない」の根本を探る',
-    description: '生徒の「わからない」を言語化・抽象化し、つまずきの根本を捉えることを重視。AIを教材づくりや模擬授業に活用し、数学を視覚的に理解できる教材も自作しました。',
-    icon: GraduationCap, tags: ['数学・情報', '教材制作', 'AI活用'],
-  },
-  {
-    number: '03', title: 'Research', subtitle: '自分の足で、確かめに行く',
-    description: '電気柵見回りロボットの撮影方法を改善する卒業研究に取り組みました。何度も山に足を運んで実証実験とデータ収集を重ね、情報処理学会でも発表しました。',
-    icon: Scan, tags: ['AI', 'Robotics', 'Field experiments'],
-  },
-];
-
 export const research = {
   "title": "電気柵見回りロボットの撮影効率を改善する",
   "label": "卒業研究 / AI・ロボティクス",
-  "overview": "野生動物の侵入を防ぐ電気柵の巡回を支援するロボットを対象に、無駄な撮影と画像のブレを減らす撮影方法を提案・実装しました。",
-  "contribution": "既存のRTK-GNSSによる自律走行ロボットを基盤に、撮影地点の計算、停止してからの撮影、撮影画像を処理するフローを改良。撮影方法と処理の効率化を提案し、実機に組み込んで評価しました。",
-  "challenge": "模擬環境でうまく動いていたアルゴリズムが、実環境では想定どおりに動かないことが最も苦労した点です。何度も山に足を運び、実験とデータ収集を繰り返しながらパラメータを調整し、精度を高めました。現場の条件で使えるかを、実機による評価まで確かめました。",
+  "overview": "野生動物の侵入を防ぐ電気柵の巡回を支援するロボットを対象に、無駄な撮影と画像のブレを減らす撮影方法を提案・実装しました",
+  "contribution": "既存のRTK-GNSSによる自律走行ロボットを基盤に、撮影地点の計算、停止してからの撮影、撮影画像を処理するフローを改良。撮影方法と処理の効率化を提案し、実機に組み込んで評価しました",
+  "challenge": "模擬環境でうまく動いていたアルゴリズムが、実環境では想定どおりに動かないことが最も苦労した点です。何度も山に足を運び、実験とデータ収集を繰り返しながらパラメータを調整し、精度を高めました。現場の条件で使えるかを、実機による評価まで確かめました",
   "methods": [
     {
       "title": "必要な撮影地点を計算",
-      "text": "支柱間の距離、カメラの画角、画像の重複率から撮影地点と撮影枚数を算出。電気柵をカバーしながら、冗長な撮影を削減します。"
+      "text": "支柱間の距離、カメラの画角、画像の重複率から撮影地点と撮影枚数を算出。電気柵をカバーしながら、冗長な撮影を削減します"
     },
     {
       "title": "停止撮影と画像処理を組み合わせる",
-      "text": "各撮影地点で一時停止してブレを抑制。撮影枚数を考慮した画像キューを設け、撮影した画像を異常検出に利用できるよう処理フローを変更しました。"
+      "text": "各撮影地点で一時停止してブレを抑制。撮影枚数を考慮した画像キューを設け、撮影した画像を異常検出に利用できるよう処理フローを変更しました"
     },
     {
       "title": "実フィールドで比較評価",
-      "text": "福島県会津美里町の電気柵で、従来手法と提案手法を比較。撮影枚数、保存容量、消費電力・エネルギー、走行時間、検出精度を評価しました。"
+      "text": "福島県会津美里町の電気柵で、従来手法と提案手法を比較。撮影枚数、保存容量、消費電力・エネルギー、走行時間、検出精度を評価しました"
     }
   ],
   "metrics": [
@@ -89,13 +68,13 @@ export const research = {
       "comparison": "474.0 MB → 31.5 MB"
     },
     {
-      "value": "25 → 100%",
-      "label": "雑草接触の再現率",
-      "comparison": "本実験での比較 / +75ポイント"
+      "value": "12.2 → 100%",
+      "label": "雑草の検査に使った写真の割合",
+      "comparison": "2,981枚中364枚 → 191枚中191枚"
     }
   ],
-  "conditions": "実験条件：総走行距離288 m、経由点97か所。従来手法・提案手法を各2回走行した平均値。同一の経路・走行距離・物体検出モデルで比較しました。",
-  "tradeoff": "停止撮影により走行時間は596秒から622秒へ4.4%増加。一方、平均消費電力は6.9%、消費エネルギーは2.9%減少しました。雑草接触の再現率100%は、この実験条件における結果です。",
+  "conditions": "実験条件：総走行距離288 m、経由点97か所。従来手法・提案手法を各2回走行した平均値。同一の経路・走行距離・物体検出モデルで比較しました",
+  "tradeoff": "停止撮影により走行時間は596秒から622秒へ4.4%増加。一方、平均消費電力は6.9%、消費エネルギーは2.9%減少しました。雑草の接触を見つける再現率は25%から100%に上がりました（接触が写った画像4枚中1枚 → 4枚中4枚。2回の走行の合計で、この実験条件における結果です）",
   "technologies": [
     "Python",
     "ROS 2 Jazzy",
@@ -105,15 +84,17 @@ export const research = {
     "YOLO11",
     "Depth Anything V2"
   ],
-  "modelNote": "物体検出には既存の学習済みモデルを使用。深度推定にはDepth Anything V2を使用しました。",
+  "modelNote": "物体検出には既存の学習済みモデルを使用。深度推定にはDepth Anything V2を使用しました",
   "fieldImage": "/images/research-field-route.png",
   "methodImage": "/images/research-capture-method.png",
   "video": {
-    "src": "/media/fence-patrol-robot-v2.mp4",
-    "webm": "/media/fence-patrol-robot-v2.webm",
-    "poster": "/images/fence-patrol-robot-poster.jpg",
-    "caption": "実機の動作動画 / 電気柵に沿って移動し、撮影地点で一時停止。",
-    "description": "電気柵の横を巡回するロボットの動作を記録しました。撮影地点で停止し、撮影した画像を異常検出に利用する一連の処理を、実際のフィールドで検証しています。"
+    "src": "/media/fence-patrol-robot-v3.mp4",
+    "webm": "/media/fence-patrol-robot-v3.webm",
+    "codecs": "av01.0.05M.08, opus",
+    "label": "電気柵見回りロボットの動作動画",
+    "poster": "/images/fence-patrol-robot-poster-w960.webp",
+    "caption": "実機の動作動画 / 電気柵に沿って移動し、撮影地点で一時停止",
+    "description": "電気柵の横を巡回するロボットの動作を記録しました。撮影地点で停止し、撮影した画像を異常検出に利用する一連の処理を、実際のフィールドで検証しています"
   },
   "publications": [
     {
@@ -123,7 +104,7 @@ export const research = {
       "location": "愛媛",
       "title": "電気柵の長さを考慮した撮影方法による電気柵見回りロボットの異常検出効率の改善",
       "authors": "酒井 真彦・仙波 翔吾・小平 行秀・冨岡 洋一・齋藤 寛",
-      "note": "同研究について情報処理学会 第88回全国大会で発表。"
+      "note": "同研究について情報処理学会 第88回全国大会で発表"
     },
     {
       "type": "卒業論文",
@@ -131,60 +112,163 @@ export const research = {
       "pages": 7,
       "title": "Efficient Image Capturing Method for Electric Fence Patrol Robot Considering Fence Length",
       "authors": "Masahiko Sakai / 指導：Hiroshi Saito",
-      "note": "撮影方法の提案、実装、実地実験による評価をまとめた学部研究。"
+      "note": "撮影方法の提案、実装、実地実験による評価をまとめた学部研究"
     }
   ]
 };
 
+export const robot = {
+  title: '電気柵を、人の代わりに見回る\u2060ロボット',
+  paragraphs: [
+    '動物から畑を守る電気柵は、電線が切れたり、草が触れたり、下を掘られたりすると役目を果たせません。広い柵を歩いて点検する負担を減らすため、柵に沿って自動で走り、異常を見つけて知らせます',
+    '研究室の先輩がつくったロボットを引き継ぎ、学部では撮影の効率を、修士では見つけられる異常の種類を広げています',
+  ],
+  steps: ['柵に沿って走る', '止まって撮る', 'AIで異常を見つける', 'まとめてメールで知らせる'],
+  finds: ['支柱や電線の異常', '電線の間隔の乱れ', '草や枝の接触', '柵の下の掘り起こし', '柵のまわりの雑草', '野生動物'],
+  video: {
+    src: '/media/patrol-robot-film.mp4',
+    webm: '/media/patrol-robot-film.webm',
+    codecs: 'av01.0.08M.08',
+    poster: '/images/patrol-robot-film-poster.webp',
+    label: '電気柵見回りロボットの概要を説明するCG動画',
+    caption: 'ロボットの概要（CG・42秒・音なし）。実機の寸法をもとにした3Dモデルを使用。動画の中の柵の様子と測定値は説明用です',
+  },
+};
+
+// The master's research is unpublished: no results, distances, counts, dates or places of its experiments here.
+export const masters = {
+  title: '電線の間隔を測る目を、見回りロボットに',
+  paragraphs: [
+    '電気柵は、電線の間隔が開くだけで、動物がすり抜けてしまいます。学部でつくった撮影方法を土台に、「電線の間隔の乱れ」と「柵の\u2060下の\u2060掘り起こし」を見つける機能を加えています',
+    '実際の電気柵でも実証実験を行っています。未発表の研究のため、実験の数値や詳しい条件は控えています',
+  ],
+  tasks: [
+    { title: '本数だけでは、見つからない異常', text: '従来は、写った電線の本数で異常を判定していました。本数がそろっていても、間隔が開けば柵の役目を果たせません。画像から支柱と電線を見つけ、深度カメラの距離と合わせて、間隔を1段ずつ測ります' },
+    { title: 'AIの精度を、データから見直す', text: '掘り起こしを見つけるモデルは、学習と評価に使うデータの分け方から見直しました。初めて見る場所でも通用するかを、確かめられるようにしています' },
+    { title: '山へ行く前に、PCの中で走らせる', text: '実機と同じプログラムを動かせるシミュレーターを用意し、経路どおりに走れるか、どれくらい時間がかかるかを先に確認。現地での限られた時間を、実験とデータ収集に使えるようにしました' },
+  ],
+};
+
 export const journey = [
   {
-    id: 'eyes-japan', date: '2022.06 — 2023.02', title: 'Eyes,JAPAN',
-    role: 'フロントエンド開発 / 社内システム開発', status: '実務経験',
-    detail: '大学1年から、Web開発と社内業務を支えるシステムの構築を経験。',
+    id: 'recruit', date: '2026.10.13 — 11.13', title: 'リクルート',
+    role: 'RECRUIT INTERNSHIP for Engineers 2026', status: '参加済み',
+    detail: '自分からUI/UXの改善を提案し、プロダクトの改善に貢献しました',
     highlights: [
-      '毎週水曜日の社内発表会の担当を自動管理・決定するシステムをJavaScriptで構築。社員の繁忙期と前回の発表時期を考慮して担当を決定。',
-      '4人チームで温泉のWebサイトを制作。フロントエンド担当の一員として、HTML・CSS・JavaScriptで実装。',
+      '1か月間、既存プロダクトのUI/UX改善に取り組み、改善案を積極的に提案',
+      '守秘義務があるため、プロダクト名や改善の具体的な内容は控えています',
     ],
-    tags: ['HTML', 'CSS', 'JavaScript'], url: 'https://www.nowhere.co.jp/ja',
-  },
-  {
-    id: 'abilica', date: '2025.06', duration: '2週間', title: '株式会社アビリカ',
-    role: 'インターンシップ / PLC制御', status: '参加済み',
-    detail: 'PLC制御とラダープログラミングを、学習から実装・発表まで経験。',
-    highlights: [
-      '1週目はPLC制御とラダープログラミングの基本的な書き方を学習。',
-      '2週目は事業所でラダープログラムを作成し、最終日に自作したシステムを発表。',
-    ], tags: ['PLC', 'ラダープログラミング'],
-    photos: [
-      { src: '/images/abilica-presentation.webp', width: 1500, height: 1000, alt: 'アビリカのインターン最終日に、自作したロボットアームの制御システムを発表している様子', caption: '最終日の成果発表' },
-      { src: '/images/abilica-team.webp', width: 1500, height: 1125, alt: 'アビリカのインターン参加者の集合写真', caption: 'インターン参加者との集合写真' },
-    ],
-  },
-  {
-    id: 'geniee', date: '2026.03', duration: '2日間', title: '株式会社ジーニー',
-    role: 'インターンシップ / Webアプリケーション開発', status: '参加済み',
-    detail: 'ドキュメントから仕様を理解し、5人でWebアプリケーションをチーム開発。',
-    highlights: ['React・Go・MUIを使い、既存システムの修正と新しいシステムの追加に取り組みました。'],
-    tags: ['React', 'Go', 'MUI'],
-    photos: [
-      { src: '/images/geniee-team.webp', width: 1500, height: 1125, alt: 'ジーニーのインターン参加者がGENIEEのロゴサインの前で撮った集合写真', caption: 'インターン参加者との集合写真' },
-    ],
-  },
-  {
-    id: 'rakuten-bank', date: '2026.09.01 — 09.30', title: '楽天銀行',
-    role: 'インターンシップ / AI Promotion Department', status: '参加済み',
-    detail: 'Difyを使った、組織内の業務改善に取り組みました。',
-    highlights: ['組織内の業務改善ワークフローを作成。'],
-    tags: ['Dify', 'Workflow'],
+    tags: ['UI/UX改善'],
   },
   {
     id: 'pksha', date: '2026.10.05 — 10.09', title: 'PKSHA',
     role: '選考インターン / 配属：ITEC', status: '参加済み',
-    detail: 'ITECに配属。', highlights: [], tags: [],
+    detail: 'ハードウェアを扱うITECで、エッジAIの組み込みに取り組みました',
+    highlights: ['エッジAIで検出を行う組み込みシステムを作り、その精度を評価'],
+    tags: ['エッジAI', '組み込み'],
   },
   {
-    id: 'recruit', date: '2026.10.13 — 11.13', title: 'リクルート',
-    role: 'RECRUIT INTERNSHIP for Engineers 2026', status: '参加済み',
-    detail: 'エンジニア向けインターンシップに参加。', highlights: [], tags: [],
+    id: 'rakuten-bank', date: '2026.09.01 — 09.30', title: '楽天銀行',
+    role: 'インターンシップ / AI Promotion Department', status: '参加済み',
+    // The company has approved this wording: ask before changing it.
+    detail: 'ローカルLLMを活用したツールの開発・検証と、ローカルLLM・Difyの性能調査・評価',
+    highlights: [
+      'タスク自動化および業務効率化を目的とした、ローカルLLM活用ツールの設計・プロトタイプ開発',
+      '各種オープンソースモデル（OSS LLM）の検証環境構築および動作・精度の検証',
+      '複数のローカルLLMにおける出力精度、応答速度、リソース利用量の比較・性能評価',
+      'Difyを活用したLLMワークフローの構築および、特定タスクにおける出力精度の検証・評価',
+    ],
+    tags: ['ローカルLLM', 'OSS LLM', 'Dify'],
+  },
+  {
+    id: 'geniee', date: '2026.03', duration: '2日間', title: '株式会社ジーニー',
+    role: 'インターンシップ / Webアプリケーション開発', status: '参加済み',
+    detail: 'ドキュメントから仕様を理解し、5人でWebアプリケーションをチーム開発',
+    highlights: ['React・Go・MUIを使い、既存システムの修正と新しいシステムの追加に取り組みました'],
+    tags: ['React', 'Go', 'MUI'],
+  },
+  {
+    id: 'abilica', date: '2025.06', duration: '2週間', title: '株式会社アビリカ',
+    role: 'インターンシップ / PLC制御', status: '参加済み',
+    detail: 'PLC制御とラダープログラミングを、学習から実装・発表まで経験',
+    highlights: [
+      '1週目はPLC制御とラダープログラミングの基本的な書き方を学習',
+      '2週目は事業所でラダープログラムを作成し、最終日に自作したシステムを発表',
+    ], tags: ['PLC', 'ラダープログラミング'],
+  },
+  {
+    id: 'eyes-japan', date: '2022.06 — 2023.02', title: 'Eyes,JAPAN',
+    role: 'フロントエンド開発 / 社内システム開発', status: '実務経験',
+    detail: '大学1年から、Web開発と社内業務を支えるシステムの構築を経験',
+    highlights: [
+      '毎週水曜日の社内発表会の担当を自動管理・決定するシステムをJavaScriptで構築。社員の繁忙期と前回の発表時期を考慮して担当を決定',
+      '4人チームで温泉のWebサイトを制作。フロントエンド担当の一員として、HTML・CSS・JavaScriptで実装',
+    ],
+    tags: ['HTML', 'CSS', 'JavaScript'], url: 'https://www.nowhere.co.jp/ja',
+  },
+];
+
+// used: made something with it, and where. tried: used it for a short time or for one part.
+export const skills = [
+  {
+    title: 'フロントエンド',
+    english: 'Frontend',
+    used: [
+      ['React', 'Quick Info Glossary、ジーニー、このサイト'],
+      ['Next.js', '研究室サイト、QuickProfMail、個人ブログ'],
+      ['TypeScript', '研究室サイト、QuickProfMail、個人ブログ'],
+      ['JavaScript', 'Eyes,JAPANの社内システム、Quick Info Glossary'],
+      ['Tailwind CSS', '研究室サイト、QuickProfMail、個人ブログ'],
+      ['HTML / CSS', 'Eyes,JAPANで制作した温泉のサイト'],
+    ],
+    tried: ['MUI', 'Three.js'],
+  },
+  {
+    title: 'バックエンド・インフラ',
+    english: 'Backend & infrastructure',
+    used: [
+      ['Firebase', 'Quick Info Glossary、QuickProfMail'],
+      ['Cloudflare Workers', 'このサイトの配信、個人ブログの閲覧数API'],
+      ['SQL（D1）', '個人ブログの閲覧数の保存'],
+      ['Git / GitHub Actions', '研究のコード管理、個人ブログの自動チェック'],
+    ],
+    tried: ['Go'],
+  },
+  {
+    title: 'AI・機械学習',
+    english: 'AI & machine learning',
+    used: [
+      ['Python', '見回りロボットの研究'],
+      ['物体検出（YOLO）', 'ファインチューニングとモデルの比較。修士の研究'],
+      ['データセット設計', '重複の除去、学習用と評価用の分割、データ拡張。修士の研究'],
+      ['モデルの評価', 'Precision・Recall・mAPでの検証。修士の研究'],
+      ['OpenCV', '支柱と電線を見つける画像処理。見回りロボットの研究'],
+      ['ONNX Runtime', 'Raspberry Pi上での推論。見回りロボットの研究'],
+      ['ローカルLLM', '楽天銀行のインターン'],
+      ['Dify', '楽天銀行のインターン'],
+      ['Gemini API', 'QuickProfMailのメール生成'],
+    ],
+    tried: ['Depth Anything V2', 'エッジAIの組み込み'],
+  },
+  {
+    title: 'ロボティクス・組み込み',
+    english: 'Robotics & embedded',
+    used: [
+      ['ROS 2', '見回りロボットの研究'],
+      ['Raspberry Pi', '見回りロボットの研究'],
+      ['RTK-GNSS', '柵に沿った自動走行。見回りロボットの研究'],
+      ['深度カメラ', 'RealSenseで電線の間隔を計測。修士の研究'],
+      ['シミュレーション', '実機の前に、PC上で走行を確認。修士の研究'],
+      ['PLC（ラダー）', 'アビリカのインターン'],
+    ],
+  },
+  {
+    title: 'デザイン・教育',
+    english: 'Design & teaching',
+    used: [
+      ['UI/UX改善', 'リクルートのインターン'],
+      ['Studio', 'Artriumで15人以上のLP、英会話塾のサイト'],
+      ['教材制作', '教育実習、Udemyの46講座（Web開発中心）'],
+    ],
   },
 ];

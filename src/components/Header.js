@@ -1,18 +1,50 @@
-import { useState } from 'react';
-import { ArrowUpRight, Menu, X, Pause, Play } from 'lucide-react';
-export default function Header({ activeSection, motionEnabled, reducedMotion, onToggleMotion }) {
-  const [open, setOpen] = useState(false);
-  const links = [['approach', 'Approach'], ['work', 'Work'], ['research', 'Research'], ['education', 'Education'], ['journey', 'Experience'], ['about', 'About']];
-  return <header className="site-header">
-    <a className="wordmark" href="#home" aria-label="Sakai トップへ">sakai<span>.</span></a>
-    <span className="header-note">PORTFOLIO</span>
-    <button className="menu-toggle" aria-label={open ? 'メニューを閉じる' : 'メニューを開く'} aria-expanded={open} aria-controls="main-navigation" onClick={() => setOpen(!open)}>{open ? <X /> : <Menu />}</button>
-    <nav id="main-navigation" aria-label="メインナビゲーション" className={open ? 'main-nav is-open' : 'main-nav'}>
-      {links.map(([id, label]) => <a href={'#' + id} key={id} aria-current={activeSection === id ? 'location' : undefined} onClick={() => setOpen(false)}>{label}</a>)}
-      <a href="#contact" className="nav-contact" onClick={() => setOpen(false)}>Let’s talk <ArrowUpRight size={16} /></a>
-    </nav>
-    <button className="motion-toggle" onClick={onToggleMotion} disabled={reducedMotion} aria-label={reducedMotion ? '端末の設定に合わせて動きを軽減中' : motionEnabled ? 'アニメーションを停止' : 'アニメーションを再開'} title={reducedMotion ? '端末の設定に合わせて動きを軽減中' : motionEnabled ? 'アニメーションを停止' : 'アニメーションを再開'}>{motionEnabled ? <Pause size={15} /> : <Play size={15} />}</button>
-    <div className="reading-progress" aria-hidden="true" />
-  </header>;
-}
+import { useEffect, useRef, useState } from 'react';
 
+const links = [['approach', 'Approach'], ['work', 'Work'], ['research', 'Research'], ['education', 'Education'], ['journey', 'Experience'], ['skills', 'Skills'], ['about', 'About']];
+
+export default function Header({ motion, onMotion, onContact }) {
+  const [open, setOpen] = useState(false);
+  const [here, setHere] = useState('');
+  const toggle = useRef(null);
+
+  useEffect(() => {
+    const update = () => {
+      const id = [...document.querySelectorAll('main > section[id]')].filter(section => section.getBoundingClientRect().top <= window.innerHeight * 0.4).pop()?.id;
+      setHere(id === 'steps' ? 'approach' : id || '');
+    };
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const behind = document.querySelectorAll('main, .skip-link');
+    const wide = window.matchMedia('(min-width: 1021px)');
+    const close = () => setOpen(false);
+    const escape = event => { if (event.key === 'Escape') { toggle.current.focus(); close(); } };
+    document.body.style.overflow = 'hidden';
+    behind.forEach(element => { element.inert = true; });
+    window.addEventListener('keydown', escape);
+    wide.addEventListener('change', close);
+    return () => {
+      document.body.style.overflow = '';
+      behind.forEach(element => { element.inert = false; });
+      window.removeEventListener('keydown', escape);
+      wide.removeEventListener('change', close);
+    };
+  }, [open]);
+
+  return (
+    <header className={'dock' + (open ? ' is-open' : '')}>
+      <a className="wordmark" href="#home" aria-label="酒井 真彦 トップへ" onClick={() => setOpen(false)}>sakai<span>.</span></a>
+      <button ref={toggle} type="button" className="menu-button" aria-expanded={open} aria-controls="site-nav" aria-label={open ? 'メニューを閉じる' : 'メニューを開く'} onClick={() => setOpen(!open)}>{open ? 'Close' : 'Menu'}</button>
+      <nav id="site-nav" aria-label="メイン">
+        {links.map(([id, name]) => <a key={id} lang="en" href={'#' + id} aria-current={here === id ? 'location' : undefined} onClick={() => setOpen(false)}>{name}</a>)}
+        <button type="button" className="nav-contact" lang="en" aria-haspopup="dialog" onClick={() => { toggle.current.focus(); setOpen(false); onContact(); }}>Contact</button>
+      </nav>
+      {motion !== 'none' && <button type="button" className={'motion-toggle' + (motion === 'still' ? ' is-still' : '')} aria-label={motion === 'still' ? '線を動かす' : '線の動きを止める'} onClick={() => onMotion(motion === 'still' ? 'moving' : 'still')}><i /></button>}
+    </header>
+  );
+}

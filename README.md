@@ -1,19 +1,22 @@
 # 酒井真彦 ポートフォリオ (Masahiko Sakai — Portfolio)
 
-公開中のポートフォリオサイト（[https://portfolio-9a436.web.app/](https://portfolio-9a436.web.app/)）のソースマップ（source maps）から、2026-11-28 にソースコードを復元したリポジトリです。
+公開先：<https://portfolio.sakaaaaai.dev/>
 
 ## 技術スタック
 
-- React 18 (Create React App / `react-scripts` 5)
-- Tailwind CSS 3 + カスタム CSS
-- Three.js (`HeroSculpture` / `heroScene`)
-- Lucide React (`lucide-react`)
-- Firebase Hosting (`portfolio-9a436`)
+- React 18（Create React App / `react-scripts` 5）
+- Three.js（`src/world/`：4つの糸の束で書いた名前のサイン）
+- 素の CSS（`src/site.css`）
+- Cloudflare Workers の静的配信（`wrangler.jsonc`）
 
-## 開発・ビルドコマンド
+文章とデータは `src/profileData.js` と `src/portfolioData.js` にまとめています。
+
+## コマンド
 
 ```bash
 npm install
 npm start
+npm test
 npm run build
+npx wrangler deploy   # build/ を公開する（先に npm run build）
 ```
