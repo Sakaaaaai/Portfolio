@@ -25,8 +25,9 @@ export default function ResearchPage() {
       <section id="research" className="panel panel-light research research-page" aria-labelledby="research-title">
         <Heading as="h1" id="research-title" english="Field" italic="research" name="研究">害獣用電気柵の見回りロボットの開発</Heading>
         <div className="lead rise">{robot.paragraphs.map(text => <p key={text}>{text}</p>)}</div>
-        <Film video={robot.video} auto label="見回りの流れ" steps={robot.steps} />
-        <p className="finds rise"><strong>見つけるもの（学部の時点）</strong>{robot.finds.map(name => <span key={name}>{name}</span>)}</p>
+        <Film video={robot.video} auto>
+          <p className="finds"><strong>見つけるもの（学部の時点）</strong>{robot.finds.map(name => <span key={name}>{name}</span>)}</p>
+        </Film>
 
         <div className="lead-row earlier">
           <Title era={masters.era}>{masters.title}</Title>
@@ -43,7 +44,9 @@ export default function ResearchPage() {
             <p>{research.contribution}</p>
           </div>
         </div>
-        <Film video={research.video} label="ロボットの処理の流れ" steps={['移動', '停止・撮影', '異常検出']} />
+        <Film video={research.video}>
+          <ol aria-label="ロボットの処理の流れ">{['移動', '停止・撮影', '異常検出'].map(step => <li key={step}>{step}</li>)}</ol>
+        </Film>
         <div className="cards tasks methods">{research.methods.map(method => (
           <article key={method.title} className="rise"><h3>{method.title}</h3><p>{method.text}</p></article>
         ))}</div>

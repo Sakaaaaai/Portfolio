@@ -47,12 +47,12 @@ function ResearchVideo({ video, auto = false }) {
   );
 }
 
-// A video with the steps it shows beside it.
-export function Film({ video, auto, label, steps }) {
+// A video with something to read beside it.
+export function Film({ video, auto, children }) {
   return (
     <div className="film rise">
       <ResearchVideo video={video} auto={auto} />
-      <ol aria-label={label}>{steps.map(step => <li key={step}>{step}</li>)}</ol>
+      {children}
     </div>
   );
 }
