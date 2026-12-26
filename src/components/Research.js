@@ -1,5 +1,4 @@
 import { masters, research, robot } from '../profileData';
-import Frames from './Frames';
 import Heading from './Heading';
 import Thread from './Thread';
 import { ResearchVideo } from './ResearchDetails';
@@ -7,7 +6,7 @@ import { ResearchVideo } from './ResearchDetails';
 export default function Research({ onOpen }) {
   return (
     <section id="research" className="panel panel-light research" aria-labelledby="research-title">
-      <Heading id="research-title" english="Field" italic="research" name="研究">画面の中で動く、その先まで</Heading>
+      <Heading id="research-title" english="Field" italic="research" name="研究">害獣用電気柵の見回りロボットの開発</Heading>
 
       <div className="lead-row">
         <h3 className="rise">{robot.title}</h3>
@@ -17,7 +16,7 @@ export default function Research({ onOpen }) {
         <ResearchVideo video={robot.video} auto />
         <ol aria-label="見回りの流れ">{robot.steps.map(step => <li key={step}>{step}</li>)}</ol>
       </div>
-      <p className="finds rise"><strong>見つける異常</strong>{robot.finds.map(name => <span key={name}>{name}</span>)}</p>
+      <p className="finds rise"><strong>見つけるもの（学部の時点）</strong>{robot.finds.map(name => <span key={name}>{name}</span>)}</p>
 
       <div className="lead-row earlier">
         <h3 className="rise"><span className="era">修士の研究<span lang="en">2026.04 —</span></span>{masters.title}</h3>
@@ -38,10 +37,6 @@ export default function Research({ onOpen }) {
         <ResearchVideo />
         <ol aria-label="ロボットの処理の流れ"><li>移動</li><li>停止・撮影</li><li>異常検出</li></ol>
       </div>
-      <figure className="shots rise">
-        <figcaption><strong>1マスが、写真1枚</strong>従来手法の2,981枚を、191枚（濃いマス）まで減らしました</figcaption>
-        <Frames />
-      </figure>
       <dl className="figures">{research.metrics.map(metric => (
         <div key={metric.label} className="rise"><dt>{metric.label}</dt><dd className="figure-value">{metric.value.replace(' → ', '→')}</dd><dd>{metric.comparison}</dd></div>
       ))}</dl>
