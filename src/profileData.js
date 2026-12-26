@@ -232,7 +232,7 @@ export const skills = [
       ['Tailwind CSS', '研究室サイト、QuickProfMail、個人ブログ'],
       ['HTML / CSS', 'Eyes,JAPANで制作した温泉のサイト'],
     ],
-    tried: ['MUI', 'Three.js', 'Hono'],
+    tried: ['MUI', 'Three.js'],
   },
   {
     title: 'バックエンド・インフラ',

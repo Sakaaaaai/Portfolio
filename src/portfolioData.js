@@ -19,7 +19,6 @@ export const projects = [{
   story: '研究室での学生の離脱という問題から、事前情報の不足によるミスマッチに着目。学生が研究内容や活動を知り、自分の関心と照らし合わせられるサイトへ',
   status: '開発中',
   tags: ['Next.js', 'TypeScript', 'Tailwind CSS'],
-  url: 'https://www-adl.u-aizu.ac.jp/2026/',
   image: { src: '/images/lab-homepage.webp', srcSet: '/images/lab-homepage-960.webp 960w, /images/lab-homepage-1100.webp 1100w, /images/lab-homepage.webp 1591w', width: 1591, height: 848, alt: '会津大学 齋藤・仙波研究室のホームページ。研究内容や学生向け情報への入口' },
 }, {
   id: 'blog',
