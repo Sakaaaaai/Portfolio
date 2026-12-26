@@ -6,7 +6,7 @@ const steps = [
   ['Untangle', '課題をほどく', '困りごとの背景を探り、使う\u2060人や現場の制約から、必要な解決方\u2060法を考える'],
   ['Make & validate', '使って確かめる', '実装して終わらず、利用者の反応や実環境のデータをもとに改善を重ねる'],
 ];
-const statement = [['Listen'], ['on'], ['site.'], ['Untangle', 1], ['the'], ['problem.'], ['Build'], ['until'], ['it'], ['works.', 1]];
+const statement = [['Listen.'], ['Untangle.', 1], ['Make'], ['it'], ['work.', 1]];
 
 export default function Opening({ onFocus }) {
   return <>
@@ -20,7 +20,7 @@ export default function Opening({ onFocus }) {
 
     <section id="approach" className="approach" aria-labelledby="statement">
       <p id="statement" className="statement" lang="en">
-        <span className="visually-hidden">Listen on site. Untangle the problem. Build until it works.</span>
+        <span className="visually-hidden">Listen. Untangle. Make it work.</span>
         <span aria-hidden="true">{statement.map(([word, italic], i) => <span key={i}>{italic ? <em data-word>{word}</em> : <span data-word>{word}</span>}{' '}</span>)}</span>
       </p>
       <div className="approach-text rise">

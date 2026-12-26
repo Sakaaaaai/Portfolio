@@ -337,7 +337,7 @@ footer { position: relative; z-index: 3; display: flex; justify-content: flex-en
   .home-who .when { display: block; margin-left: 0; }
   .home h1 { bottom: 92px; font-size: 14.2vw; line-height: .92; }
   .home h1 em { display: block; }
-  .statement { font-size: 17vw; }
+  .statement { font-size: 15.5vw; }
   .approach-text { width: auto; margin-right: calc(-1 * var(--in)); padding-block: 20px; font-size: 19px; }
   .index a > span:first-child { font-size: 19vw; }
   .heading [lang] { font-size: 21vw; }
