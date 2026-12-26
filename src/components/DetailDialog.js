@@ -1,7 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { ContactLinks } from './About';
 import ProjectDetails, { ProductScreenshot, ProjectFacts } from './ProjectDetails';
-import ResearchDetails from './ResearchDetails';
 
 function ContactForm() {
   useEffect(() => {
@@ -27,7 +26,6 @@ function DialogContent({ content }) {
     );
   }
 
-  if (content.id === 'research') return <ResearchDetails />;
   if (content.caseStudy) return <ProjectDetails project={content} />;
 
   return (

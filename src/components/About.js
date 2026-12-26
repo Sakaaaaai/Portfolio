@@ -17,15 +17,17 @@ export default function About() {
   return (
     <section id="about" className="panel panel-light about" aria-labelledby="about-title">
       <Heading id="about-title" english="From the field," italic="into use" name="自己紹介">{profile.headline}</Heading>
+      <picture className="about-photo rise">
+        <source type="image/webp" srcSet={portrait.srcSet} sizes="(max-width: 760px) 90vw, 27vw" />
+        <img src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.alt} loading="lazy" decoding="async" />
+      </picture>
       <div className="about-row">
-        <picture className="rise">
-          <source type="image/webp" srcSet={portrait.srcSet} sizes="(max-width: 760px) 56vw, 24vw" />
-          <img src={portrait.src} width={portrait.width} height={portrait.height} alt={portrait.alt} loading="lazy" decoding="async" />
-        </picture>
         <div className="rise">
           <h3>{profile.name}<span lang="en">Masahiko Sakai</span></h3>
           <p className="about-school"><strong>{profile.institution}</strong><br />{profile.school}<br />{profile.major}<br />{profile.degree}／{profile.graduation}</p>
-          <p>{profile.value}</p>
+        </div>
+        <div className="rise">
+          {profile.values.map(text => <p key={text}>{text}</p>)}
           <p className="meta">{profile.interests.map(interest => <span key={interest}>{interest}</span>)}</p>
         </div>
       </div>

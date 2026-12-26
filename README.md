@@ -9,6 +9,8 @@
 - 素の CSS（`src/site.css`）
 - Cloudflare Workers の静的配信（`wrangler.jsonc`）
 
+ページは2つです。トップ（`src/App.js`）と、研究の詳細 `/research`（`src/ResearchPage.js`。HTML は `research-page.mjs` がビルドの最後に作る）。
+
 文章とデータは `src/profileData.js` と `src/portfolioData.js` にまとめています。
 
 ## コマンド

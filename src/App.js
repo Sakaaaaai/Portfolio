@@ -10,8 +10,9 @@ import Research from './components/Research';
 import Skills from './components/Skills';
 import Strands from './components/Strands';
 import Work from './components/Work';
+import useRise from './useRise';
 
-// detail: a project from portfolioData, { id: 'research' }, or { id: 'contact' }.
+// detail: a project from portfolioData, or { id: 'contact' }.
 export default function Portfolio() {
   const [detail, setDetail] = useState(null);
   const [focus, setFocus] = useState(-1);
@@ -28,16 +29,8 @@ export default function Portfolio() {
     });
   }, []);
 
-  // Things rise into place the first time they are seen.
-  useEffect(() => {
-    const seen = new IntersectionObserver(entries => entries.forEach(entry => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-in');
-      seen.unobserve(entry.target);
-    }), { rootMargin: '0px 0px -8%' });
-    document.querySelectorAll('.rise').forEach(element => seen.observe(element));
-    return () => seen.disconnect();
-  }, []);
+  useRise();
+  useEffect(() => { document.documentElement.classList.toggle('is-still', motion === 'still'); }, [motion]);
 
   return <>
     <a className="skip-link" href="#main">本文へスキップ</a>
@@ -45,7 +38,7 @@ export default function Portfolio() {
     <main id="main" tabIndex={-1}>
       <Opening onFocus={setFocus} />
       <Work onOpen={setDetail} />
-      <Research onOpen={() => setDetail({ id: 'research' })} />
+      <Research />
       <Education />
       <Experience />
       <Skills />

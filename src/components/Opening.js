@@ -26,7 +26,7 @@ export default function Opening({ onFocus }) {
       <div className="approach-text rise">
         <p>教室でのつまずきも、研究室選びの迷いも、地域の見回りの負担も</p>
         <p>当事者の声を聞き、自分の足で確かめ、技術で形にする</p>
-        <p>領域が広がっても、出発点はいつも現場です</p>
+        <p>領域が広がっても、出発点はいつも現場</p>
       </div>
     </section>
 
