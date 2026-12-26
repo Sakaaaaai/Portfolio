@@ -30,7 +30,6 @@ export default function Portfolio() {
   }, []);
 
   useRise();
-  useEffect(() => { document.documentElement.classList.toggle('is-still', motion === 'still'); }, [motion]);
 
   return <>
     <a className="skip-link" href="#main">本文へスキップ</a>

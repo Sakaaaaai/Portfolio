@@ -68,7 +68,7 @@ em { font-style: normal; font-stretch: 62%; transition: font-stretch 1.3s var(--
 .strands[hidden] { display: none; }
 .strands-still { object-fit: cover; }
 .home { position: relative; height: 100vh; height: 100svh; min-height: 560px; color: var(--white); }
-.home::before, .contact::before { content: ""; position: absolute; z-index: 0; inset: 0; background: var(--ink); }
+.home::before, .contact::before, .panel::before { content: ""; position: absolute; z-index: 0; inset: 0; background: var(--ink); }
 .home-top { position: absolute; z-index: 2; inset: 26px var(--pad) auto; display: flex; justify-content: space-between; gap: 24px; }
 .home-lead { font-weight: 700; font-size: clamp(24px, 2.4vw, 42px); line-height: 1.5; }
 .home-who { font-size: clamp(19px, 1.6vw, 28px); line-height: 1.6; }
@@ -103,14 +103,17 @@ em { font-style: normal; font-stretch: 62%; transition: font-stretch 1.3s var(--
 .index a:focus-visible { outline-offset: -8px; }
 
 /* ---- panels ---- */
-.panel { position: relative; z-index: 3; padding: clamp(80px, 8.4vw, 150px) var(--pad); }
-.panel-light { background: var(--paper); }
-.panel.panel-dark { color: var(--white); background: var(--ink); }
-.panel-green { background: var(--emerald); color: var(--white); --line: rgb(255 255 251 / .34); }
+.panel { position: relative; padding: clamp(80px, 8.4vw, 150px) var(--pad); }
+.panel > * { position: relative; z-index: 2; } /* over the threads (1), which are over the colour (0) */
+.is-flat .panel { z-index: 3; }
+.panel-light::before { background: var(--paper); }
+.panel-dark { color: var(--white); }
+.panel-green::before { background: var(--emerald); }
+.panel-green { color: var(--white); --line: rgb(255 255 251 / .34); }
 .own-line { display: block; }
-.heading { position: relative; margin-bottom: clamp(40px, 4.6vw, 80px); }
+.heading { margin-bottom: clamp(40px, 4.6vw, 80px); }
+html:not(.is-flat) .heading { display: flex; flex-direction: column; justify-content: flex-end; min-height: 72vh; min-height: 72svh; } /* room for the shape */
 .heading [lang] { display: block; font-size: clamp(56px, 12vw, 226px); line-height: .92; }
-.heading canvas { position: absolute; z-index: -1; pointer-events: none; }
 .heading em { font-stretch: 125%; letter-spacing: -.045em; white-space: nowrap; }
 .panel-dark .heading [lang] { color: var(--lime); }
 .research .heading [lang] { color: var(--leaf); }
