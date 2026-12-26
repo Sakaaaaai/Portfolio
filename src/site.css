@@ -328,8 +328,9 @@ footer { position: relative; z-index: 3; display: flex; justify-content: flex-en
   .feature-image img { aspect-ratio: 4 / 3; object-fit: cover; }
   .heading-ja { margin-top: 22px; }
   .heading-ja strong { display: block; }
+  .contact { min-height: max(100svh, 700px); } /* room for the name between the links and the last line */
   .contact h2 { font-size: 12.7vw; }
-  .contact-text { gap: 20px; }
+  .contact-text { gap: 20px; padding-top: 44px; }
   .contact-text, .lead-row, .feature, .summary, .cards, .works, .reached, .udemy, .about, .about-row, .solved li, .abilities > li { grid-template-columns: 1fr; }
   .abilities p { grid-column: 1; }
   .numbers { grid-template-columns: 1fr; }
@@ -355,11 +356,13 @@ footer { position: relative; z-index: 3; display: flex; justify-content: flex-en
 }
 @media (max-height: 520px) and (min-width: 560px) {
   .home { min-height: 300px; }
+  .contact { min-height: 100svh; }
   .home-top { inset: 14px var(--pad) auto; flex-direction: row; }
   .home-lead { font-size: 17px; }
   .home-who { font-size: 14px; }
   .home-who strong { font-size: 24px; }
-  .home h1 { bottom: 84px; font-size: min(9vw, 20vh); }
+  .home h1 { bottom: 84px; font-size: min(7.6vw, 16vh); }
+  .home h1 em { display: inline; }
   .index a > span:first-child { font-size: 15vh; }
 }
 @media (prefers-reduced-motion: reduce) {

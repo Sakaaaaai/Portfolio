@@ -107,9 +107,21 @@ export default function Strands({ paused, focus, motion, onFail }) {
         if (p.form > 1) return narrow ? { ...p, distance: Math.max(p.distance, 6 / aspect), thread: p.thread * 1.4, x: 0, y: 0.2 } : p;
         return narrow ? { ...p, thread: p.thread * 1.5, x: 0 } : p;
       };
+      // On a phone the name stands between the lines above and below it (px from the top of the screen), and gets smaller when they leave it too little room.
+      // It is 5.9 / distance of the canvas high, and its middle is 0.42 / distance above its origin.
+      const between = (p, above, below) => {
+        const tall = canvas.clientHeight || view;
+        const distance = Math.max(p.distance, (5.9 * tall) / Math.max(60, below - above - 20));
+        return { ...p, distance, thread: (p.thread * distance) / p.distance, y: 0.5 - (above + below) / 2 / tall - 0.42 / distance };
+      };
+      const phone = narrow && window.innerWidth <= 760;
+      const box = selector => document.querySelector(selector).getBoundingClientRect();
       const panels = [...document.querySelectorAll('.panel')];
+      let first = fit(written);
+      if (at('home') && phone) first = between(first, box('.home-who').bottom + scrollY, box('.home-lead').top + scrollY);
+      else if (at('home') && view < 480) first = { ...between(first, 20, at('home-title').offsetTop - 8), x: 0.04, roll: 0 }; // a phone held sideways: also between the texts at its left and right, and level, to stay off the heading
       stops = at('home') ? [
-        { at: 0, pose: fit(written) },
+        { at: 0, pose: first },
         { at: top(at('approach')), pose: fit(loosening) },
         { at: top(at('steps')) - view * 0.3, pose: fit(opening) },
         { at: top(at('index')), pose: fit(streams) },
@@ -123,7 +135,14 @@ export default function Strands({ paused, focus, motion, onFail }) {
         if (start) stops.push({ at: top(panel) - view * 0.55, pose: { ...p, form: p.form - 0.5, y: p.y - 0.3 } });
         stops.push({ at: start, pose: p }, { at: Math.max(start, top(panel) + panel.offsetHeight - view), pose: { ...p, x: -p.x, turn: p.turn + 1.5 } });
       });
-      if (at('contact')) stops.push({ at: top(at('contact')), pose: fit(finale) });
+      if (at('contact')) {
+        // The end of the page. When this part is taller than the screen, the name comes up with it.
+        const more = at('contact').offsetHeight - view;
+        const end = top(at('contact')) + more;
+        const pose = phone ? between(fit(finale), box('.contact .contact-links').bottom + scrollY - end, box('footer').top + scrollY - end) : fit(finale);
+        if (more > 0) stops.push({ at: end - more, pose: { ...pose, y: pose.y - more / view } });
+        stops.push({ at: end, pose });
+      }
       if (statementEl) {
         const rect = statementEl.getBoundingClientRect();
         statementTop = rect.top + scrollY;
