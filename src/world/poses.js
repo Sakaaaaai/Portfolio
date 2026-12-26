@@ -20,13 +20,19 @@ export const shapes = {
 
 const ease = t => t * t * (3 - 2 * t);
 
+export const poseKeys = Object.keys(written);
+
 // stops: [{ at: scroll position in px, pose }], in order.
-export function poseAt(stops, y) {
-  if (y <= stops[0].at) return { ...stops[0].pose };
+export function poseAt(stops, y, out = {}) {
+  if (y <= stops[0].at) return Object.assign(out, stops[0].pose);
   const next = stops.findIndex(stop => stop.at > y);
-  if (next === -1) return { ...stops[stops.length - 1].pose };
+  if (next === -1) return Object.assign(out, stops[stops.length - 1].pose);
   const from = stops[next - 1];
   const to = stops[next];
   const t = ease((y - from.at) / (to.at - from.at));
-  return Object.fromEntries(Object.keys(from.pose).map(key => [key, from.pose[key] + (to.pose[key] - from.pose[key]) * t]));
+  for (let i = 0; i < poseKeys.length; i += 1) {
+    const key = poseKeys[i];
+    out[key] = from.pose[key] + (to.pose[key] - from.pose[key]) * t;
+  }
+  return out;
 }

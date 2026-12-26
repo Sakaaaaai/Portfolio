@@ -1,13 +1,18 @@
 import { useEffect, useRef } from 'react';
-import { finale, loosening, opening, poseAt, shapes, streams, written } from '../world/poses';
+import { finale, loosening, opening, poseAt, poseKeys, shapes, streams, written } from '../world/poses';
 
 const slow = 26; // ms per frame
 const writing = 2600; // ms to write the name
+const idleStep = 30; // ms to wait before the next frame while nobody scrolls: about 30 a second
 
 // Every line of text that lies on the threads, in px of the page: [left, top, right, bottom, strength of the threads behind it].
-function textBoxes() {
+function textBoxes(reduce) {
   const boxes = [];
   const range = document.createRange();
+  const scrollY = window.scrollY;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const rises = new Map();
   document.querySelectorAll('.statement, .panel, .contact').forEach(part => {
     const nodes = document.createTreeWalker(part, NodeFilter.SHOW_TEXT);
     while (nodes.nextNode()) {
@@ -15,13 +20,17 @@ function textBoxes() {
       if (!nodes.currentNode.data.trim() || element.closest('.visually-hidden')) continue;
       range.selectNodeContents(nodes.currentNode);
       const rise = element.closest('.rise');
-      const lower = rise ? new DOMMatrixReadOnly(getComputedStyle(rise).transform).f : 0; // how far it still has to rise
-      const top = window.scrollY - lower;
+      let lower = 0;
+      if (rise && !reduce) {
+        if (!rises.has(rise)) rises.set(rise, new DOMMatrixReadOnly(getComputedStyle(rise).transform).f); // how far it still has to rise
+        lower = rises.get(rise);
+      }
+      const top = scrollY - lower;
       for (const box of range.getClientRects()) boxes.push([box.left, box.top + top, box.right, box.bottom + top, box.height > 90 ? 0.2 : 0.05]);
     }
     // Below its heading a panel is for reading: quieter between the texts as well.
     const heading = part.querySelector('.heading')?.getBoundingClientRect();
-    if (heading) boxes.push([0, heading.bottom + window.scrollY, window.innerWidth, part.getBoundingClientRect().bottom + window.scrollY - window.innerHeight * 0.2, 0.32]);
+    if (heading) boxes.push([0, heading.bottom + scrollY, vw, part.getBoundingClientRect().bottom + scrollY - vh * 0.2, 0.32]);
   });
   return boxes;
 }
@@ -29,23 +38,37 @@ function textBoxes() {
 export default function Strands({ paused, focus, motion, onFail }) {
   const ref = useRef(null);
   const live = useRef({});
+  const wakeRef = useRef(null);
   const failed = motion === 'none';
   live.current = { paused, focus, still: motion === 'still', onFail };
+
+  useEffect(() => { wakeRef.current?.(true); }, [paused, focus, motion]);
 
   useEffect(() => {
     const canvas = ref.current;
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
     const words = [...document.querySelectorAll('.statement [data-word]')];
+    const statementEl = words[0]?.closest('.statement');
     const at = id => document.getElementById(id);
     let threads = null;
     let frame = 0;
+    let timer = 0;
+    let measureFrame = 0;
     let gone = false;
     let stops = null;
-    let view = 1;
+    let view = window.innerHeight || 1;
+    let scrollY = window.scrollY;
+    let scrolledAt = 0;
+    let statementTop = 0;
+    let statementHeight = 0;
     let pose = null;
+    const goal = {};
+    const renderPose = {};
     let last = 0;
+    let lastDraw = 0;
     let time = 0;
-    let drawn = '';
+    let dirty = true;
+    let ready = false;
     let lit = null; // the scroll position the statement was last lit for
     let spent = 0;
     let counted = 0;
@@ -53,13 +76,26 @@ export default function Strands({ paused, focus, motion, onFail }) {
     let began = null; // when the pen was put to the paper
     let boxes = [];
     let cleared = null; // the scroll position the text was last cleared for
+    let lastSize = '';
     const mouse = { x: 0, y: 0, strength: 0 };
     const hand = { x: 0, y: 0, strength: 0 };
 
-    const measure = () => {
-      if (!window.innerHeight) return;
+    const wake = (markDirty = false) => {
+      if (gone) return;
+      if (markDirty) { dirty = true; last = 0; lastDraw = 0; }
+      if (timer) { clearTimeout(timer); timer = 0; }
+      if (!frame) frame = requestAnimationFrame(tick);
+    };
+    wakeRef.current = wake;
+
+    const measure = (force = false) => {
+      if (gone || !window.innerHeight) return;
+      const size = `${window.innerWidth}x${window.innerHeight}x${document.body.scrollHeight}x${window.devicePixelRatio}`;
+      if (!force && stops && size === lastSize) return;
+      lastSize = size;
       view = window.innerHeight;
-      const top = element => element.getBoundingClientRect().top + window.scrollY;
+      scrollY = window.scrollY;
+      const top = element => element.getBoundingClientRect().top + scrollY;
       const aspect = window.innerWidth / view;
       const narrow = aspect < 0.8;
       const squash = narrow ? 0.55 : 1;
@@ -82,99 +118,163 @@ export default function Strands({ paused, focus, motion, onFail }) {
       // Each shape is ready when its heading is, turns while the panel goes by, and becomes the next one on the way there.
       panels.forEach(panel => {
         const start = Math.max(0, top(panel) - view * 0.12);
-        const pose = fit(shapes[panel.id]);
+        const p = fit(shapes[panel.id]);
         // It comes up from below, together with its panel.
-        if (start) stops.push({ at: top(panel) - view * 0.55, pose: { ...pose, form: pose.form - 0.5, y: pose.y - 0.3 } });
-        stops.push({ at: start, pose }, { at: Math.max(start, top(panel) + panel.offsetHeight - view), pose: { ...pose, x: -pose.x, turn: pose.turn + 1.5 } });
+        if (start) stops.push({ at: top(panel) - view * 0.55, pose: { ...p, form: p.form - 0.5, y: p.y - 0.3 } });
+        stops.push({ at: start, pose: p }, { at: Math.max(start, top(panel) + panel.offsetHeight - view), pose: { ...p, x: -p.x, turn: p.turn + 1.5 } });
       });
       if (at('contact')) stops.push({ at: top(at('contact')), pose: fit(finale) });
-      boxes = textBoxes();
+      if (statementEl) {
+        const rect = statementEl.getBoundingClientRect();
+        statementTop = rect.top + scrollY;
+        statementHeight = rect.height || 1;
+      }
+      boxes = textBoxes(reduce.matches);
       cleared = null;
       threads?.resize(canvas.clientWidth, canvas.clientHeight);
-      drawn = '';
+      dirty = true;
       lit = null;
+      wake();
+    };
+
+    const scheduleMeasure = (force = false) => {
+      if (measureFrame) { if (!force) return; cancelAnimationFrame(measureFrame); }
+      measureFrame = requestAnimationFrame(() => { measureFrame = 0; measure(force); });
     };
 
     const tick = now => {
-      frame = requestAnimationFrame(tick);
-      const gap = now - last;
-      const delta = Math.min(0.05, gap / 1000);
+      frame = 0;
+      const gap = last ? now - last : 16;
       last = now;
-      const y = window.scrollY;
+      const y = scrollY;
       if (words.length && lit !== y) {
+        if (!statementHeight && statementEl) {
+          const rect = statementEl.getBoundingClientRect();
+          statementTop = rect.top + y;
+          statementHeight = rect.height || 1;
+        }
         lit = y;
-        const statement = words[0].closest('.statement').getBoundingClientRect();
-        const upTo = reduce.matches ? words.length : ((view - statement.top) / statement.height) * words.length; // each lights up as it comes in
+        const upTo = reduce.matches ? words.length : ((view - (statementTop - y)) / (statementHeight || 1)) * words.length; // each lights up as it comes in
         words.forEach((word, i) => { word.style.opacity = Math.min(1, Math.max(0.16, upTo - i)); });
       }
       if (!threads || !stops || live.current.paused || document.hidden) return;
 
       const calm = reduce.matches || live.current.still;
+      if (calm && !dirty) return;
+      // The browser prepares the shaders in the background. The pen waits for them; without them there is only the picture.
+      try {
+        if (!threads.ready()) { frame = requestAnimationFrame(tick); return; }
+      } catch { lost(); return; }
+      const drawDelta = Math.min(0.1, (lastDraw ? now - lastDraw : 16) / 1000);
+      lastDraw = now;
+
       // Without motion, scrolling cuts from one still picture to the next.
-      const goal = calm ? { ...stops.filter(stop => stop.at <= y + view / 2).pop().pose } : poseAt(stops, y);
+      if (calm) {
+        let chosen = stops[0];
+        for (let i = 1; i < stops.length; i += 1) if (stops[i].at <= y + view * 0.5) chosen = stops[i];
+        Object.assign(goal, chosen.pose);
+      } else {
+        poseAt(stops, y, goal);
+      }
       if (y < stops[stops.length - 1].at - view * 0.1) goal.bare = 0; // the last heading is still on its way past the name
       const jump = !pose || calm;
-      if (!pose) began = now;
+      if (!pose) { pose = {}; began = now; }
       const wrote = calm ? 1 : Math.min(1, (now - began) / writing);
       const drawnTo = 1.13 * (1 - (1 - wrote) ** 1.7);
-      const k = jump ? 1 : 1 - Math.exp(-delta * 7);
-      pose = Object.fromEntries(Object.keys(goal).map(key => [key, (pose ? pose[key] : 0) + (goal[key] - (pose ? pose[key] : 0)) * k]));
+      const k = jump ? 1 : 1 - Math.exp(-drawDelta * 7);
+      let moving = wrote < 1 || now - scrolledAt < 350;
+      for (let i = 0; i < poseKeys.length; i += 1) {
+        const key = poseKeys[i];
+        const cur = jump ? goal[key] : (pose[key] || 0) + (goal[key] - (pose[key] || 0)) * k;
+        if (!moving && Math.abs(goal[key] - cur) > 0.002) moving = true;
+        pose[key] = cur;
+        renderPose[key] = cur;
+      }
       pose.focus = live.current.focus;
-      if (!calm) time += delta;
-      if (!calm) for (const key of ['x', 'y', 'strength']) hand[key] += (mouse[key] - hand[key]) * (1 - Math.exp(-delta * (key === 'strength' ? 4 : 12)));
-      const state = JSON.stringify([pose, hand, drawnTo, time, y]);
-      if (state === drawn) return;
-      drawn = state;
+      renderPose.focus = pose.focus;
+      if (!calm) {
+        time += drawDelta;
+        const ks = 1 - Math.exp(-drawDelta * 4);
+        const kp = 1 - Math.exp(-drawDelta * 12);
+        hand.x += (mouse.x - hand.x) * kp;
+        hand.y += (mouse.y - hand.y) * kp;
+        hand.strength += (mouse.strength - hand.strength) * ks;
+        if (!moving && (Math.abs(mouse.x - hand.x) > 0.002 || Math.abs(mouse.y - hand.y) > 0.002 || Math.abs(mouse.strength - hand.strength) > 0.002)) moving = true;
+      }
       if (cleared !== y) {
         cleared = y;
-        threads.clear(boxes.map(([left, top, right, bottom, behind]) => [left, top - y, right, bottom - y, behind]));
+        threads.clear(boxes, y);
       }
       const solid = Math.min(1, Math.max(0, pose.form - 1)); // the shapes also turn a little with the mouse
-      threads.render(time + 20, {
-        ...pose,
-        turn: pose.turn + Math.sin(time * 0.35) * 0.16 * Math.min(1, Math.abs(pose.form - 1)) + hand.x * 0.16 * solid,
-        tilt: pose.tilt - hand.y * 0.1 * solid,
-      }, drawnTo, hand);
-      canvas.classList.add('is-ready');
+      renderPose.turn = pose.turn + Math.sin(time * 0.35) * 0.16 * Math.min(1, Math.abs(pose.form - 1)) + hand.x * 0.16 * solid;
+      renderPose.tilt = pose.tilt - hand.y * 0.1 * solid;
+      threads.render(time + 20, renderPose, drawnTo, hand);
+      dirty = false;
+      if (!ready) {
+        ready = true;
+        canvas.classList.add('is-ready');
+      }
 
-      // Thin the threads out once on a machine that cannot keep up.
-      if (!settled) {
+      // Thin the threads out once on a machine that cannot keep up (only measured on full-rate frames).
+      if (!settled && moving && !calm) {
         spent += Math.min(gap, 200); counted += 1; // capped: coming back from another tab is one long gap
         settled = counted === 90 || spent > 90 * slow;
-        if (spent > 90 * slow) { threads.lighten(); drawn = ''; }
+        if (spent > 90 * slow) { threads.lighten(); dirty = true; }
       }
+
+      if (calm) return;
+      if (moving) frame = requestAnimationFrame(tick);
+      else timer = setTimeout(() => { timer = 0; frame = requestAnimationFrame(tick); }, idleStep);
     };
 
-    const lost = () => { threads = null; live.current.onFail(); };
+    const onScroll = () => {
+      scrollY = window.scrollY;
+      scrolledAt = performance.now();
+      dirty = true;
+      wake();
+    };
+    const onResize = () => scheduleMeasure(false);
+    const onVisibility = () => { if (!document.hidden) { last = 0; lastDraw = 0; wake(); } };
+    const onReduce = () => { dirty = true; lit = null; wake(); };
+    const lost = () => { threads?.dispose(); threads = null; live.current.onFail(); };
     const point = event => {
       if (event.pointerType !== 'mouse') return;
       mouse.x = (event.clientX / window.innerWidth) * 2 - 1;
       mouse.y = 1 - (event.clientY / view) * 2;
       mouse.strength = 1;
+      wake();
     };
-    const leave = () => { mouse.strength = 0; };
+    const leave = () => { mouse.strength = 0; wake(); };
+
     canvas.addEventListener('webglcontextlost', lost);
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(onResize);
     observer.observe(document.body);
-    window.addEventListener('resize', measure);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onResize);
     window.addEventListener('pointermove', point, { passive: true });
+    document.addEventListener('visibilitychange', onVisibility);
     document.documentElement.addEventListener('pointerleave', leave);
-    measure();
-    document.fonts.ready.then(() => { if (!gone) measure(); });
-    frame = requestAnimationFrame(tick);
+    reduce.addEventListener('change', onReduce);
+    document.fonts.ready.then(() => { if (!gone) scheduleMeasure(true); });
     import('../world/strands').then(({ createStrands }) => {
       if (gone) return;
       threads = createStrands(canvas, { small: window.innerWidth < 760 });
-      measure();
+      measure(true);
     }).catch(() => { if (!gone) live.current.onFail(); });
 
     return () => {
       gone = true;
+      wakeRef.current = null;
       cancelAnimationFrame(frame);
+      cancelAnimationFrame(measureFrame);
+      clearTimeout(timer);
       observer.disconnect();
-      window.removeEventListener('resize', measure);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onResize);
       window.removeEventListener('pointermove', point);
+      document.removeEventListener('visibilitychange', onVisibility);
       document.documentElement.removeEventListener('pointerleave', leave);
+      reduce.removeEventListener('change', onReduce);
       canvas.removeEventListener('webglcontextlost', lost);
       threads?.dispose();
     };

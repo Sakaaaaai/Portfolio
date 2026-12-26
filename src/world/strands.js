@@ -1,32 +1,38 @@
-import * as THREE from 'three';
 import { dotAt, signature } from './signature';
 import { veil } from './veil';
 
 const columns = 64;
 const rows = 40;
+const near = 0.1;
+const far = 60;
+const f = 1 / Math.tan((15 * Math.PI) / 180);
 
 // Four bundles of thread (work, research, education, experience) write one name. The same threads then run behind
 // the whole page and make one shape after another; `uForm` says which: 0 the name, 1 four calm streams, 2 screens,
 // 3 hills with an electric fence, 4 an hourglass, 5 an endless knot, 6 woven cloth, 7 a ball of yarn, 8 the name again.
-const vertex = /* glsl */`
-  attribute vec2 path, ahead; // the pen stroke here, and one step further on
-  attribute vec4 strand; // bundle 0-3 (4: the dot of the i), place across the bundle 0..1, two random numbers
-  uniform float uTime, uForm, uWidth, uAspect, uFocus, uSquash;
+const vertex = /* glsl */`#version 300 es
+  layout(location = 0) in vec3 position;
+  layout(location = 1) in vec2 path; // the pen stroke here
+  layout(location = 2) in vec2 ahead; // one step further on
+  layout(location = 3) in vec4 strand; // bundle 0-3 (4: the dot of the i), place across the bundle 0..1, two random numbers
+  uniform mat4 uModelView, uProjection;
+  uniform float uTime, uForm, uWidth, uAspect, uFocus, uSquash, uSolid, uCamZ, uDrawn;
   uniform vec2 uPixel, uDot;
   uniform vec3 uPointer;
-  varying float vAlong, vBundle, vRand, vLift, vNear;
-  varying vec3 vTangent, vView;
+  out float vBundle, vRand, vLift, vNear;
+  out vec3 vTangent, vView;
   const float TAU = 6.2831853;
 
   vec3 yarn(float u) { // a small ball
     float a = u * TAU * 3.0 + strand.w * TAU, tip = strand.z * TAU, lean = strand.y * 3.14;
     vec3 q = vec3(cos(a), sin(a) * cos(lean), sin(a) * sin(lean));
-    q.xy = mat2(cos(tip), -sin(tip), sin(tip), cos(tip)) * q.xy;
+    float ct = cos(tip), st = sin(tip);
+    q.xy = vec2(ct * q.x - st * q.y, st * q.x + ct * q.y);
     return q * (0.13 + 0.03 * strand.w);
   }
   vec3 written(float u, vec2 pen) {
     if (strand.x > 3.5) return vec3(uDot, 0.0) + yarn(u);
-    float s = (strand.x + strand.y) / 2.0 - 1.0;
+    float s = (strand.x + strand.y) * 0.5 - 1.0;
     float stray = 1.0 + 1.1 * smoothstep(0.9, 1.0, strand.z);
     float breathe = 1.0 + 0.1 * sin(u * 30.0 - uTime * 0.7);
     float w = 0.185 * stray * breathe;
@@ -61,13 +67,13 @@ const vertex = /* glsl */`
       float z = 0.3 + 0.8 * sin(x * 0.45 + 0.5);
       return vec3(x, hill(vec2(x, z)) - 0.6 + up, z + 0.01 * strand.w);
     }
-    float row = (strand.x + strand.y) / 4.0, z = mix(2.4, -5.0, row);
+    float row = (strand.x + strand.y) * 0.25, z = mix(2.4, -5.0, row);
     x *= mix(0.75, 1.5, row);
     return vec3(x, hill(vec2(x, z)) - 0.6, z);
   }
   vec3 hourglass(float u) { // straight threads between two rims that are turned against each other
     if (strand.x > 3.5) return 1.2 * yarn(u) + vec3(0.0, 0.85 * cos(uTime * 0.4), 0.0);
-    float a = TAU * (strand.x + strand.y) / 4.0 + uTime * 0.12;
+    float a = TAU * (strand.x + strand.y) * 0.25 + uTime * 0.12;
     float foot = a - 8.0 * max(0.0, 0.14 - u), head = a + 2.45 + 8.0 * max(0.0, u - 0.86);
     vec3 p = mix(vec3(cos(foot), -1.0, sin(foot)), vec3(cos(head), 1.0, sin(head)), clamp((u - 0.14) / 0.72, 0.0, 1.0));
     return p * vec3(1.15, 1.3, 1.15) * (1.0 + 0.035 * (strand.w - 0.5));
@@ -75,7 +81,7 @@ const vertex = /* glsl */`
   vec3 knot(float u) { // four strands wound round each other on a loop without an end
     float a = TAU * (u + strand.w), g = min(strand.x, 3.0);
     vec3 out1 = vec3(cos(2.0 * a), sin(2.0 * a), 0.0);
-    float turn = g * TAU / 4.0 + 6.0 * a - uTime * 0.7 + 1.1 * (strand.y - 0.5);
+    float turn = g * TAU * 0.25 + 6.0 * a - uTime * 0.7 + 1.1 * (strand.y - 0.5);
     float r = 0.13 + 0.16 * strand.z;
     return 0.56 * (out1 * (2.0 + cos(3.0 * a)) + vec3(0.0, 0.0, 1.2 * sin(3.0 * a))) + r * (cos(turn) * out1 + vec3(0.0, 0.0, sin(turn)));
   }
@@ -106,44 +112,54 @@ const vertex = /* glsl */`
   }
   vec3 place(float u, vec2 pen) {
     float from = min(floor(uForm), 7.0);
-    float e = smoothstep(0.0, 1.0, clamp((uForm - from) * 1.8 - 0.8 * (0.65 * u + 0.35 * strand.w), 0.0, 1.0));
-    vec3 p = mix(shape(from, u, pen), shape(from + 1.0, u, pen), e);
-    vec2 away = p.xy - uPointer.xy;
-    float touch = exp(-dot(away, away) * 5.0) * uPointer.z;
-    p += touch * vec3(normalize(away + 1e-4) * (0.1 + 0.25 * strand.z), 0.35 * strand.w);
+    float t = (uForm - from) * 1.8 - 0.8 * (0.65 * u + 0.35 * strand.w);
+    // Avoid evaluating the second shape when resting on a whole form.
+    vec3 p = t <= 0.0 ? shape(from, u, pen) : t >= 1.0 ? shape(from + 1.0, u, pen) : mix(shape(from, u, pen), shape(from + 1.0, u, pen), smoothstep(0.0, 1.0, t));
+    if (uPointer.z > 0.0001) {
+      vec2 away = p.xy - uPointer.xy;
+      float touch = exp(-dot(away, away) * 5.0) * uPointer.z;
+      p += touch * vec3(normalize(away + 1e-4) * (0.1 + 0.25 * strand.z), 0.35 * strand.w);
+    }
     return p;
   }
   void main() {
     float u = position.x;
     vec3 p = place(u, path), q = place(u + position.z, ahead);
-    vec4 mp = modelViewMatrix * vec4(p, 1.0), mq = modelViewMatrix * vec4(q, 1.0);
-    vec4 cp = projectionMatrix * mp, cq = projectionMatrix * mq;
+    vec4 mp = uModelView * vec4(p, 1.0), mq = uModelView * vec4(q, 1.0);
+    vec4 cp = uProjection * mp, cq = uProjection * mq;
     vec2 dir = (cq.xy / cq.w - cp.xy / cp.w) * vec2(uAspect, 1.0);
     dir = length(dir) > 1e-6 ? normalize(dir) : vec2(1.0, 0.0);
     float focus = uFocus < -0.5 ? 1.0 : mix(0.45, 1.5, step(abs(strand.x - uFocus), 0.1));
     bool fence = strand.x > 3.5 && abs(uForm - 3.0) < 0.5;
-    float px = max(uWidth * (fence ? 2.0 : 0.45 + 1.1 * strand.w * strand.w) * focus / -mp.z, 0.8);
+    float along = strand.x > 3.5 ? 1.0 : u;
+    // Collapse un-written segments in the vertex shader so the fragment shader stays discard-free (enables early-Z).
+    float visible = step(along, uDrawn - 0.12 * strand.z);
+    float px = visible * max(uWidth * (fence ? 2.0 : 0.45 + 1.1 * strand.w * strand.w) * focus / -mp.z, 0.8);
     cp.xy += vec2(-dir.y, dir.x) * position.y * px * uPixel * cp.w;
     gl_Position = cp;
-    vAlong = strand.x > 3.5 ? 1.0 : u; vBundle = fence ? 3.0 : strand.x; vRand = strand.z;
+    vBundle = fence ? 3.0 : strand.x; vRand = strand.z;
     // The name is shaded by its own depth, the shapes by how far away each part is.
-    float solid = clamp(uForm - 1.0, 0.0, 1.0) * clamp(8.0 - uForm, 0.0, 1.0), depth = mp.z + cameraPosition.z;
-    vLift = mix(p.z, 0.3 * depth, solid);
-    vNear = fence ? 1.0 : mix(1.0, smoothstep(-3.0, 0.6, depth), solid);
+    float depth = mp.z + uCamZ;
+    vLift = mix(p.z, 0.3 * depth, uSolid);
+    vNear = fence ? 1.0 : mix(1.0, smoothstep(-3.0, 0.6, depth), uSolid);
     vTangent = normalize(mq.xyz - mp.xyz); vView = -normalize(mp.xyz);
   }`;
 
-const fragment = /* glsl */`
-  uniform float uTime, uBare, uDark, uFocus, uDrawn, uShade, uWash;
+const fragment = /* glsl */`#version 300 es
+  precision highp float;
+  uniform float uBareMix, uDark, uFocus, uShade, uWash;
   uniform sampler2D uVeil;
   uniform vec2 uPixel;
-  varying float vAlong, vBundle, vRand, vLift, vNear;
-  varying vec3 vTangent, vView;
+  in float vBundle, vRand, vLift, vNear;
+  in vec3 vTangent, vView;
+  out vec4 fragColor;
+  const vec3 LIGHT = vec3(-0.437595, 0.656392, 0.612633);
   void main() {
-    if (vAlong > uDrawn - 0.12 * vRand) discard;
-    vec3 light = normalize(vec3(-0.5, 0.75, 0.7)), H = normalize(light + vView);
-    float tl = dot(vTangent, light), th = dot(vTangent, H);
-    float diffuse = 1.0 - tl * tl, sheen = pow(max(0.0, 1.0 - th * th), 26.0);
+    vec3 H = normalize(LIGHT + vView);
+    float tl = dot(vTangent, LIGHT), th = dot(vTangent, H);
+    float diffuse = 1.0 - tl * tl;
+    float s = max(0.0, 1.0 - th * th), s2 = s * s, s4 = s2 * s2, s8 = s4 * s4;
+    float sheen = s8 * s8 * s8 * s2; // s^26 without pow()
     vec3 forest = vec3(0.004, 0.05, 0.03);
     vec3 c = vBundle < 0.5 ? vec3(0.42, 0.78, 0.09) : vBundle < 1.5 ? vec3(0.1, 0.5, 0.12) : vBundle < 2.5 ? vec3(0.02, 0.3, 0.14) : vBundle < 3.5 ? vec3(0.02, 0.15, 0.09) : vec3(0.42, 0.78, 0.09);
     c *= 0.72 + 0.56 * vRand;
@@ -153,116 +169,240 @@ const fragment = /* glsl */`
     c += sheen * vec3(0.55, 0.75, 0.3) * 0.4 * (1.0 - low * uShade);
     if (uFocus > -0.5 && abs(min(vBundle, 3.0) - uFocus) > 0.1) c = mix(c, vec3(0.8, 0.84, 0.76), 0.72);
     c = mix(c, mix(c / max(c.g, 0.02), vec3(0.88, 0.9, 0.84), 0.4), uWash); // lighter, but still green, where text is read on top
-    gl_FragColor = vec4(max(c, 0.0), 1.0);
-    #include <colorspace_fragment>
+    c = max(c, 0.0);
+    vec3 srgb = mix(pow(c, vec3(0.41666)) * 1.055 - 0.055, c * 12.92, step(c, vec3(0.0031308)));
     // The colour of the panel shows through behind text and far away.
-    gl_FragColor *= mix(texture2D(uVeil, gl_FragCoord.xy * uPixel * 0.5).r, 1.0, smoothstep(0.7, 1.0, uBare)) * (0.25 + 0.75 * vNear);
+    float alpha = mix(texture(uVeil, gl_FragCoord.xy * uPixel * 0.5).r, 1.0, uBareMix) * (0.25 + 0.75 * vNear);
+    fragColor = vec4(srgb * alpha, alpha);
   }`;
 
-export function createStrands(canvas, { small }) {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
-  renderer.setClearColor(0, 0);
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 60);
-  const count = small ? 360 : 640;
-  const steps = small ? 340 : 440;
+const smoothstep = (a, b, x) => {
+  const t = Math.max(0, Math.min(1, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
 
-  const geometry = new THREE.InstancedBufferGeometry();
+export function createStrands(canvas, { small }) {
+  const gl = canvas.getContext('webgl2', { alpha: true, antialias: true, depth: true, stencil: false, premultipliedAlpha: true, powerPreference: 'high-performance' });
+  if (!gl) throw new Error('no webgl2');
+
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
+  const compile = (type, source) => {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    return shader;
+  };
+  const vs = compile(gl.VERTEX_SHADER, vertex);
+  const fs = compile(gl.FRAGMENT_SHADER, fragment);
+  const program = gl.createProgram();
+  gl.attachShader(program, vs);
+  gl.attachShader(program, fs);
+  gl.linkProgram(program);
+
+  const count = small ? 360 : 640;
+  const steps = small ? 340 : 440; // with fewer, the posts of the fence split in two
+  const indexCount = steps * 6;
+  let instanceCount = count;
+
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
   const pen = signature(steps + 2);
   const strip = new Float32Array((steps + 1) * 6);
   const path = new Float32Array((steps + 1) * 4);
   const ahead = new Float32Array((steps + 1) * 4);
-  const index = [];
+  const index = new Uint16Array(indexCount);
   for (let i = 0; i <= steps; i += 1) {
-    strip.set([i / steps, -0.5, 1 / steps, i / steps, 0.5, 1 / steps], i * 6);
-    const here = [pen[i * 2], pen[i * 2 + 1]];
-    const next = [pen[i * 2 + 2], pen[i * 2 + 3]];
-    path.set([...here, ...here], i * 4);
-    ahead.set([...next, ...next], i * 4);
-    if (i < steps) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 2, i * 2 + 1, i * 2 + 3);
+    const u = i / steps;
+    const du = 1 / steps;
+    const p6 = i * 6;
+    strip[p6] = u; strip[p6 + 1] = -0.5; strip[p6 + 2] = du;
+    strip[p6 + 3] = u; strip[p6 + 4] = 0.5; strip[p6 + 5] = du;
+    const hx = pen[i * 2], hy = pen[i * 2 + 1];
+    const nx = pen[i * 2 + 2], ny = pen[i * 2 + 3];
+    const p4 = i * 4;
+    path[p4] = hx; path[p4 + 1] = hy; path[p4 + 2] = hx; path[p4 + 3] = hy;
+    ahead[p4] = nx; ahead[p4 + 1] = ny; ahead[p4 + 2] = nx; ahead[p4 + 3] = ny;
+    if (i < steps) {
+      const k = i * 6, v = i * 2;
+      index[k] = v; index[k + 1] = v + 1; index[k + 2] = v + 2;
+      index[k + 3] = v + 2; index[k + 4] = v + 1; index[k + 5] = v + 3;
+    }
   }
-  geometry.setAttribute('position', new THREE.BufferAttribute(strip, 3));
-  geometry.setAttribute('path', new THREE.BufferAttribute(path, 2));
-  geometry.setAttribute('ahead', new THREE.BufferAttribute(ahead, 2));
-  geometry.setIndex(index);
+
+  const buffers = [];
+  const bindAttr = (loc, data, size, divisor = 0) => {
+    const buf = gl.createBuffer();
+    buffers.push(buf);
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+    if (divisor) gl.vertexAttribDivisor(loc, divisor);
+  };
+  bindAttr(0, strip, 3);
+  bindAttr(1, path, 2);
+  bindAttr(2, ahead, 2);
+
   const strand = new Float32Array(count * 4);
   let seed = 7;
   const random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   const dots = Math.round(count * 0.035);
   // Shuffled, so that drawing only the first part thins every bundle evenly.
-  for (let i = 0; i < count; i += 1) strand.set([i < dots ? 4 : i % 4, random(), random(), random()], i * 4);
-  geometry.setAttribute('strand', new THREE.InstancedBufferAttribute(strand, 4));
-  geometry.instanceCount = count;
+  for (let i = 0; i < count; i += 1) {
+    const p4 = i * 4;
+    strand[p4] = i < dots ? 4 : i % 4;
+    strand[p4 + 1] = random();
+    strand[p4 + 2] = random();
+    strand[p4 + 3] = random();
+  }
+  bindAttr(3, strand, 4, 1);
 
-  const veiled = new THREE.DataTexture(new Uint8Array(columns * rows).fill(255), columns, rows, THREE.RedFormat);
-  veiled.minFilter = veiled.magFilter = THREE.LinearFilter;
-  veiled.unpackAlignment = 1;
-  veiled.needsUpdate = true;
-  const uniforms = {
-    uTime: { value: 0 }, uForm: { value: 0 }, uBare: { value: 0 }, uWidth: { value: 9 }, uAspect: { value: 1 }, uPixel: { value: new THREE.Vector2() },
-    uFocus: { value: -1 }, uDark: { value: 0 }, uShade: { value: 1 }, uDrawn: { value: 2 }, uSquash: { value: 1 }, uWash: { value: 0 },
-    uDot: { value: new THREE.Vector2(...dotAt) }, uPointer: { value: new THREE.Vector3() }, uVeil: { value: veiled },
-  };
-  const threads = new THREE.Mesh(geometry, new THREE.ShaderMaterial({ vertexShader: vertex, fragmentShader: fragment, uniforms, side: THREE.DoubleSide }));
-  threads.frustumCulled = false;
-  scene.add(threads);
+  const ibo = gl.createBuffer();
+  buffers.push(ibo);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, index, gl.STATIC_DRAW);
 
+  const veilData = new Uint8Array(columns * rows).fill(255);
+  const texture = gl.createTexture();
+  gl.activeTexture(gl.TEXTURE0);
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, columns, rows, 0, gl.RED, gl.UNSIGNED_BYTE, veilData);
+
+  gl.clearColor(0, 0, 0, 0);
+  gl.enable(gl.DEPTH_TEST);
+  gl.depthFunc(gl.LEQUAL);
+  gl.disable(gl.BLEND);
+  gl.disable(gl.CULL_FACE);
+
+  const mv = new Float32Array(16);
+  mv[15] = 1;
+  const proj = new Float32Array(16);
+  proj[5] = f;
+  proj[10] = -(far + near) / (far - near);
+  proj[11] = -1;
+  proj[14] = -(2 * far * near) / (far - near);
+
+  let u = null;
   let width = 0;
   let height = 0;
+  let aspect = 1;
   let ratio = 1;
   let light = false;
-  const ray = new THREE.Vector3();
+  let veilDirty = false;
+
+  // False while the shaders are still being prepared; throws if they cannot be.
+  const ready = () => {
+    if (u) return true;
+    if (parallel && !gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR)) return false;
+    if (!gl.getProgramParameter(program, gl.LINK_STATUS)) throw new Error('shader link failed');
+    gl.useProgram(program);
+    const loc = name => gl.getUniformLocation(program, name);
+    u = {
+      mv: loc('uModelView'), proj: loc('uProjection'), time: loc('uTime'), form: loc('uForm'),
+      width: loc('uWidth'), aspect: loc('uAspect'), focus: loc('uFocus'), squash: loc('uSquash'),
+      solid: loc('uSolid'), camZ: loc('uCamZ'), pixel: loc('uPixel'), dot: loc('uDot'),
+      pointer: loc('uPointer'), bareMix: loc('uBareMix'), dark: loc('uDark'), drawn: loc('uDrawn'),
+      shade: loc('uShade'), wash: loc('uWash'), veil: loc('uVeil'),
+    };
+    gl.uniform2f(u.dot, dotAt[0], dotAt[1]);
+    gl.uniform1i(u.veil, 0);
+    if (width && height) {
+      gl.uniform1f(u.aspect, aspect);
+      gl.uniform2f(u.pixel, 2 / (width * ratio), 2 / (height * ratio));
+    }
+    return true;
+  };
+
   return {
-    renderer,
+    ready,
     resize(w, h) {
       if (!w || !h) return;
       width = w; height = h;
+      aspect = w / h;
       ratio = light ? 1 : Math.min(window.devicePixelRatio || 1, small ? 2 : 1.5);
-      renderer.setPixelRatio(ratio);
-      renderer.setSize(w, h, false);
-      camera.aspect = w / h;
-      uniforms.uAspect.value = w / h;
-      uniforms.uPixel.value.set(2 / (w * ratio), 2 / (h * ratio));
+      const pw = Math.round(w * ratio);
+      const ph = Math.round(h * ratio);
+      if (canvas.width !== pw || canvas.height !== ph) {
+        canvas.width = pw;
+        canvas.height = ph;
+      }
+      gl.viewport(0, 0, pw, ph);
+      proj[0] = f / aspect;
+      if (u) {
+        gl.uniform1f(u.aspect, aspect);
+        gl.uniform2f(u.pixel, 2 / (w * ratio), 2 / (h * ratio));
+      }
     },
-    // boxes: where the text is on the screen (veil.js)
-    clear(boxes) {
-      veil(veiled.image.data, columns, rows, boxes, width, height);
-      veiled.needsUpdate = true;
+    // boxes: where the text is on the page (veil.js)
+    clear(boxes, scrollY = 0) {
+      veil(veilData, columns, rows, boxes, width, height, scrollY);
+      veilDirty = true;
     },
     // pose: form, distance, x, y (share of the screen), tilt, turn, roll, focus, dark, squash, wash (0..1, towards a light tint), bare
     // pointer: where the mouse is on screen (-1..1) and how strongly it parts the threads
     render(time, pose, drawn = 2, pointer = { x: 0, y: 0, strength: 0 }) {
-      uniforms.uTime.value = time;
-      uniforms.uDrawn.value = drawn;
-      uniforms.uForm.value = pose.form;
-      uniforms.uBare.value = pose.bare;
-      uniforms.uFocus.value = pose.focus;
-      uniforms.uDark.value = pose.dark;
-      uniforms.uShade.value = pose.shade;
-      uniforms.uSquash.value = pose.squash;
-      uniforms.uWash.value = pose.wash;
-      uniforms.uWidth.value = pose.thread * ratio;
-      threads.rotation.set(pose.tilt, pose.turn, pose.roll);
-      threads.updateMatrixWorld();
-      camera.position.z = pose.distance;
-      camera.setViewOffset(width, height, -pose.x * width, pose.y * height, width, height);
-      camera.updateMatrixWorld();
-      ray.set(pointer.x, pointer.y, 0).unproject(camera).sub(camera.position);
-      ray.multiplyScalar(-camera.position.z / ray.z).add(camera.position);
-      threads.worldToLocal(ray);
-      uniforms.uPointer.value.set(ray.x, ray.y, pointer.strength);
-      renderer.render(scene, camera);
+      if (veilDirty) {
+        veilDirty = false;
+        gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, columns, rows, gl.RED, gl.UNSIGNED_BYTE, veilData);
+      }
+      // Euler XYZ rotation matrix, from tilt, turn and roll.
+      const a = Math.cos(pose.tilt), b = Math.sin(pose.tilt);
+      const c = Math.cos(pose.turn), d = Math.sin(pose.turn);
+      const e = Math.cos(pose.roll), g = Math.sin(pose.roll);
+      const ae = a * e, af = a * g, be = b * e, bf = b * g;
+      mv[0] = c * e; mv[1] = af + be * d; mv[2] = bf - ae * d;
+      mv[4] = -c * g; mv[5] = ae - bf * d; mv[6] = be + af * d;
+      mv[8] = d; mv[9] = -b * c; mv[10] = a * c;
+      mv[14] = -pose.distance;
+
+      proj[8] = -2 * pose.x;
+      proj[9] = -2 * pose.y;
+
+      let px = 0, py = 0;
+      if (pointer.strength > 0.0001) {
+        const vx = ((pointer.x - 2 * pose.x) * pose.distance * aspect) / f;
+        const vy = ((pointer.y - 2 * pose.y) * pose.distance) / f;
+        px = mv[0] * vx + mv[1] * vy;
+        py = mv[4] * vx + mv[5] * vy;
+      }
+
+      const solid = Math.min(1, Math.max(0, pose.form - 1)) * Math.min(1, Math.max(0, 8 - pose.form));
+      gl.uniformMatrix4fv(u.mv, false, mv);
+      gl.uniformMatrix4fv(u.proj, false, proj);
+      gl.uniform1f(u.time, time);
+      gl.uniform1f(u.form, pose.form);
+      gl.uniform1f(u.width, pose.thread * ratio);
+      gl.uniform1f(u.focus, pose.focus);
+      gl.uniform1f(u.squash, pose.squash);
+      gl.uniform1f(u.solid, solid);
+      gl.uniform1f(u.camZ, pose.distance);
+      gl.uniform3f(u.pointer, px, py, pointer.strength);
+      gl.uniform1f(u.bareMix, smoothstep(0.7, 1, pose.bare));
+      gl.uniform1f(u.dark, pose.dark);
+      gl.uniform1f(u.drawn, drawn);
+      gl.uniform1f(u.shade, pose.shade);
+      gl.uniform1f(u.wash, pose.wash);
+
+      gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      gl.drawElementsInstanced(gl.TRIANGLES, indexCount, gl.UNSIGNED_SHORT, 0, instanceCount);
     },
     lighten() {
       light = true;
-      geometry.instanceCount = Math.round(count * 0.6);
+      instanceCount = Math.round(count * 0.6);
       this.resize(width, height);
     },
     dispose() {
-      geometry.dispose();
-      threads.material.dispose();
-      veiled.dispose();
-      renderer.dispose();
+      gl.deleteVertexArray(vao);
+      buffers.forEach(buf => gl.deleteBuffer(buf));
+      gl.deleteTexture(texture);
+      gl.deleteProgram(program);
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
     },
   };
 }

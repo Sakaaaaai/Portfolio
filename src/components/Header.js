@@ -9,14 +9,22 @@ export default function Header({ home = '', motion, onMotion, onContact }) {
   const toggle = useRef(null);
 
   useEffect(() => {
+    const sections = [...document.querySelectorAll('main > section[id]')];
+    let frame = 0;
     const update = () => {
-      const id = [...document.querySelectorAll('main > section[id]')].filter(section => section.getBoundingClientRect().top <= window.innerHeight * 0.4).pop()?.id;
-      setHere(id === 'steps' ? 'approach' : id || '');
+      frame = 0;
+      const threshold = window.innerHeight * 0.4;
+      let id = '';
+      for (let i = 0; i < sections.length; i += 1) {
+        if (sections[i].getBoundingClientRect().top <= threshold) id = sections[i].id;
+      }
+      setHere(id === 'steps' ? 'approach' : id);
     };
-    update();
-    window.addEventListener('scroll', update, { passive: true });
-    window.addEventListener('resize', update);
-    return () => { window.removeEventListener('scroll', update); window.removeEventListener('resize', update); };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(update); };
+    schedule();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('resize', schedule);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', schedule); window.removeEventListener('resize', schedule); };
   }, []);
 
   useEffect(() => {

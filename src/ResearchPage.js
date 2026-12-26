@@ -51,7 +51,7 @@ export default function ResearchPage() {
           <article key={method.title} className="rise"><h3>{method.title}</h3><p>{method.text}</p></article>
         ))}</div>
         <figure className="diagram rise">
-          <img src="/images/research-capture-method.webp" alt="電気柵の支柱間距離、撮影幅、重複率から撮影地点を決める提案手法の図" width="1709" height="804" loading="lazy" decoding="async" />
+          <img src="/images/research-capture-method.webp" srcSet="/images/research-capture-method-1100.webp 1100w, /images/research-capture-method.webp 1709w" sizes="(max-width: 760px) 92vw, 94vw" alt="電気柵の支柱間距離、撮影幅、重複率から撮影地点を決める提案手法の図" width="1709" height="804" loading="lazy" decoding="async" />
           <figcaption>卒業論文 図4：電気柵・経由点・撮影地点の関係</figcaption>
         </figure>
 
@@ -66,7 +66,7 @@ export default function ResearchPage() {
           <div className="rise"><p>{research.challenge}</p></div>
         </div>
         <figure className="diagram rise">
-          <img src="/images/research-field-route.webp" alt="実地実験で用いた電気柵の巡回経路。航空写真上に経由点、始点、終点、基準局を表示" width="1920" height="1080" loading="lazy" decoding="async" />
+          <img src="/images/research-field-route.webp" srcSet="/images/research-field-route-1100.webp 1100w, /images/research-field-route.webp 1600w" sizes="(max-width: 760px) 92vw, 94vw" alt="実地実験で用いた電気柵の巡回経路。航空写真上に経由点、始点、終点、基準局を表示" width="1600" height="900" loading="lazy" decoding="async" />
           <figcaption>卒業論文 図6：福島県会津美里町での実験経路</figcaption>
         </figure>
 
