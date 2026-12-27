@@ -99,27 +99,35 @@ export default function Strands({ paused, focus, motion, onFail }) {
       const aspect = window.innerWidth / view;
       const narrow = aspect < 0.8;
       const squash = narrow ? 0.55 : 1;
+      const phone = narrow && window.innerWidth <= 760;
       // The name fills the width of the screen, except on a phone held sideways, where the text needs the room.
       const name = Math.max(narrow ? 16 : view < 480 ? 9.5 : 7.4, (15 * squash) / aspect);
       const fit = p => {
         if (p === written) return { ...p, distance: name, thread: name * 1.55, y: narrow ? 0.09 : p.y, squash };
-        if (p === finale) return { ...p, distance: name * 1.28, thread: name * 1.9, y: narrow ? -0.24 : p.y, squash, bare: view < 480 ? 0 : 1 };
+        if (p === finale) return { ...p, distance: name * (phone ? 1 : 1.28), thread: name * (phone ? 1.55 : 1.9), y: narrow ? -0.24 : p.y, squash, bare: view < 480 ? 0 : 1 };
         if (p.form > 1) return narrow ? { ...p, distance: Math.max(p.distance, 6 / aspect), thread: p.thread * 1.4, x: 0, y: 0.2 } : p;
         return narrow ? { ...p, thread: p.thread * 1.5, x: 0 } : p;
       };
       // On a phone the name stands between the lines above and below it (px from the top of the screen), and gets smaller when they leave it too little room.
       // It is 5.9 / distance of the canvas high, and its middle is 0.42 / distance above its origin.
-      const between = (p, above, below) => {
-        const tall = canvas.clientHeight || view;
-        const distance = Math.max(p.distance, (5.9 * tall) / Math.max(60, below - above - 20));
+      const tall = canvas.clientHeight || view;
+      const room = ([above, below]) => (5.9 * tall) / Math.max(60, below - above - 20);
+      const between = (p, [above, below], distance = Math.max(p.distance, room([above, below]))) => {
         return { ...p, distance, thread: (p.thread * distance) / p.distance, y: 0.5 - (above + below) / 2 / tall - 0.42 / distance };
       };
-      const phone = narrow && window.innerWidth <= 760;
       const box = selector => document.querySelector(selector).getBoundingClientRect();
       const panels = [...document.querySelectorAll('.panel')];
+      const end = at('contact') && top(at('contact')) + at('contact').offsetHeight - view;
       let first = fit(written);
-      if (at('home') && phone) first = between(first, box('.home-who').bottom + scrollY, box('.home-lead').top + scrollY);
-      else if (at('home') && view < 480) first = { ...between(first, 20, at('home-title').offsetTop - 8), x: 0.04, roll: 0 }; // a phone held sideways: also between the texts at its left and right, and level, to stay off the heading
+      let last = fit(finale);
+      if (at('home') && phone) {
+        // The first and the last name are the same size: the one that fits in both places.
+        const start = [box('.home-who').bottom + scrollY, box('.home-lead').top + scrollY];
+        const finish = [box('.contact .contact-links').bottom + scrollY - end, box('footer').top + scrollY - end];
+        const distance = Math.max(name, room(start), room(finish));
+        first = between(first, start, distance);
+        last = between(last, finish, distance);
+      } else if (at('home') && view < 480) first = { ...between(first, [20, at('home-title').offsetTop - 8]), x: 0.04, roll: 0 }; // a phone held sideways: also between the texts at its left and right, and level, to stay off the heading
       stops = at('home') ? [
         { at: 0, pose: first },
         { at: top(at('approach')), pose: fit(loosening) },
@@ -138,10 +146,8 @@ export default function Strands({ paused, focus, motion, onFail }) {
       if (at('contact')) {
         // The end of the page. When this part is taller than the screen, the name comes up with it.
         const more = at('contact').offsetHeight - view;
-        const end = top(at('contact')) + more;
-        const pose = phone ? between(fit(finale), box('.contact .contact-links').bottom + scrollY - end, box('footer').top + scrollY - end) : fit(finale);
-        if (more > 0) stops.push({ at: end - more, pose: { ...pose, y: pose.y - more / view } });
-        stops.push({ at: end, pose });
+        if (more > 0) stops.push({ at: end - more, pose: { ...last, y: last.y - more / view } });
+        stops.push({ at: end, pose: last });
       }
       if (statementEl) {
         const rect = statementEl.getBoundingClientRect();
