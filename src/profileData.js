@@ -172,14 +172,14 @@ export const journey = [
     id: 'rakuten-bank', date: '2026.09.01 — 09.30', title: '楽天銀行',
     role: 'インターンシップ / AI Promotion Department', status: '参加済み',
     // Fixed wording: ask before changing it.
-    detail: 'ローカルLLMを活用したツールの開発・検証と、ローカルLLM・Difyの性能調査・評価',
+    detail: 'Difyでの業務改善',
     highlights: [
+      'Difyを活用したLLMワークフローの構築および、特定タスクにおける出力精度の検証・評価',
       'タスク自動化および業務効率化を目的とした、ローカルLLM活用ツールの設計・プロトタイプ開発',
       '各種オープンソースモデル（OSS LLM）の検証環境構築および動作・精度の検証',
       '複数のローカルLLMにおける出力精度、応答速度、リソース利用量の比較・性能評価',
-      'Difyを活用したLLMワークフローの構築および、特定タスクにおける出力精度の検証・評価',
     ],
-    tags: ['ローカルLLM', 'OSS LLM', 'Dify'],
+    tags: ['Dify', 'ローカルLLM', 'OSS LLM'],
   },
   {
     id: 'geniee', date: '2026.03', duration: '2日間', title: '株式会社ジーニー',
