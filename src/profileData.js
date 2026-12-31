@@ -164,9 +164,9 @@ export const journey = [
   {
     id: 'pksha', date: '2026.10.05 — 10.09', title: 'PKSHA',
     role: '選考インターン / 配属：ITEC', status: '参加済み',
-    detail: 'ハードウェアを扱うITECで、エッジAIの組み込みに取り組みました',
+    detail: 'VLMを活用した組み込み開発',
     highlights: ['エッジAIで検出を行う組み込みシステムを作り、その精度を評価'],
-    tags: ['エッジAI', '組み込み'],
+    tags: ['VLM', 'エッジAI', '組み込み'],
   },
   {
     id: 'rakuten-bank', date: '2026.09.01 — 09.30', title: '楽天銀行',
